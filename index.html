@@ -275,6 +275,14 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       pointer-events: auto; width: 196px; border-radius: 18px; padding: 10px;
       border-color: rgba(56,189,248,0.34);
     }
+    body.mobile-ui-active #target-card { width: 128px; padding: 7px; border-radius: 14px; }
+    body.mobile-ui-active .trait-chips { display: none !important; }
+    body.mobile-ui-active .stats-bar { font-size: 10.5px !important; padding: 6px 10px !important; gap: 7px !important; }
+    body.mobile-ui-active #stamina-wrap { width: 104px !important; }
+    body.mobile-ui-active .keys-strip, body.mobile-ui-active #hud-legal-btn, body.mobile-ui-active #gamepad-pill { display: none !important; }
+    body.mobile-ui-active .status-pill { padding: 5px 8px !important; font-size: 10px !important; }
+    body.mobile-ui-active #hud-settings-btn { padding: 6px 10px !important; font-size: 11px !important; }
+
     @media (max-width: 680px) {
       #target-card { width: 126px; padding: 7px; border-radius: 14px; }
       .trait-chips { display: none !important; }
@@ -330,30 +338,47 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     .keys-strip { display: flex; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-radius: 12px; font-size: 11px; color: #cbd5e1; }
     .keys-strip strong { color: #fde68a; }
 
-    /* Mobile Touch Controls */
+    /* Mobile Touch Controls & Virtual Joystick */
     #mobile-controls {
       position: fixed; inset: 0; z-index: 34; pointer-events: none;
       display: none; justify-content: space-between; align-items: flex-end;
       padding: calc(12px + var(--sat)) calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal));
     }
-    @media (hover: none) and (pointer: coarse), (max-width: 780px) {
-      body.playing-mobile #mobile-controls { display: flex; }
+    body.playing-mobile.mobile-ui-active #mobile-controls { display: flex; }
+    body.playing-mobile.mobile-ui-off #mobile-controls { display: none !important; }
+
+    .left-mobile-stack { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; pointer-events: auto; }
+    #joystick-base {
+      position: relative; width: 124px; height: 124px; border-radius: 999px;
+      background: rgba(10, 15, 25, 0.62); border: 2px solid rgba(56, 189, 248, 0.42);
+      backdrop-filter: blur(10px); touch-action: none;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
     }
-    .touch-cluster { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
-    .touch-row { display: flex; gap: 10px; align-items: center; }
+    #joystick-knob {
+      position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; border-radius: 999px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.5);
+      pointer-events: none;
+    }
+
+    .touch-cluster { display: flex; flex-direction: column; gap: 9px; pointer-events: auto; }
+    .touch-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .touch-btn {
-      min-width: 62px; height: 54px; padding: 0 12px; border-radius: 16px;
-      border: 1px solid rgba(148,163,184,0.34); background: rgba(10,15,25,0.72);
-      backdrop-filter: blur(10px); color: #f8fafc; font-size: 12px; font-weight: 800;
+      min-width: 60px; height: 50px; padding: 0 11px; border-radius: 15px;
+      border: 1px solid rgba(148,163,184,0.36); background: rgba(10,15,25,0.74);
+      backdrop-filter: blur(10px); color: #f8fafc; font-size: 11.5px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       touch-action: none;
     }
-    .touch-btn.active, .touch-btn:active { background: rgba(56,189,248,0.34); border-color: var(--cyan); transform: scale(0.95); }
+    .touch-btn.active, .touch-btn:active { background: rgba(56,189,248,0.36); border-color: var(--cyan); transform: scale(0.95); }
+    .touch-btn.nvg-on { background: rgba(16,185,129,0.35); border-color: var(--emerald); color: #a7f3d0; }
     .touch-fire {
-      min-width: 92px; height: 74px; border-radius: 22px; font-size: 14px;
-      color: #061018; border-color: rgba(251,191,36,0.75);
+      min-width: 96px; height: 74px; border-radius: 22px; font-size: 14px;
+      color: #061018; border-color: rgba(251,191,36,0.8);
       background: linear-gradient(135deg, #fbbf24, #f43f5e);
-      box-shadow: 0 10px 26px rgba(244,63,94,0.35);
+      box-shadow: 0 10px 26px rgba(244,63,94,0.38);
     }
 
     /* Focus stamina bar */
@@ -416,7 +441,7 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     #scope-readout strong { color: var(--amber); }
 
     #compass-hint {
-      position: fixed; bottom: calc(96px + var(--sab)); left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(154px + var(--sab)); left: 50%; transform: translateX(-50%);
       z-index: 35; pointer-events: none; padding: 7px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 800; color: #fef3c7;
       border: 1px solid rgba(245,158,11,0.55); background: rgba(15,23,42,0.88);
@@ -451,7 +476,6 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
   </style>
 </head>
 <body>
-  <!-- Clean Error Overlay (genuine WebGL/Three.js initialization failures only) -->
   <div id="error-overlay" role="alert">
     <div id="error-card">
       <h2 style="margin:0 0 8px;color:#fb7185;">Oyun Başlatılamadı</h2>
@@ -499,20 +523,24 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 
   <div id="compass-hint" class="hidden mono"></div>
 
-  <!-- Mobile Touch Controls -->
+  <!-- Mobile Touch Controls + Virtual Joystick -->
   <div id="mobile-controls" aria-label="Mobil Kontroller">
-    <div class="touch-cluster">
-      <div class="touch-row">
-        <button id="touch-scope-btn" class="touch-btn mono" type="button">DÜRBÜN</button>
-        <button id="touch-zoom-btn" class="touch-btn mono" type="button">ZOOM</button>
+    <div class="left-mobile-stack">
+      <div id="joystick-base" title="Sanal Joystick">
+        <div id="joystick-knob"></div>
       </div>
       <div class="touch-row">
+        <button id="touch-nvg-btn" class="touch-btn mono" type="button">GECE</button>
         <button id="touch-optic-btn" class="touch-btn mono" type="button">OPTİK</button>
         <button id="touch-hint-btn" class="touch-btn mono" type="button">İPUCU</button>
       </div>
     </div>
     <div class="touch-cluster" style="align-items:flex-end;">
-      <button id="touch-slow-btn" class="touch-btn mono" type="button">SLOW-MO</button>
+      <div class="touch-row">
+        <button id="touch-scope-btn" class="touch-btn mono" type="button">DÜRBÜN</button>
+        <button id="touch-zoom-btn" class="touch-btn mono" type="button">ZOOM</button>
+        <button id="touch-slow-btn" class="touch-btn mono" type="button">SLOW-MO</button>
+      </div>
       <button id="touch-fire-btn" class="touch-btn touch-fire mono" type="button">ATEŞ</button>
     </div>
   </div>
@@ -625,12 +653,12 @@ THE SOFTWARE.</pre>
         </div>
         <div>
           <div class="ctrl-grid">
-            <div class="ctrl-item"><strong>Dürbün (Aç/Kapa):</strong> Sağ Tık / E / Q / L2 / Dokunmatik</div>
+            <div class="ctrl-item"><strong>Dürbün (Aç/Kapa):</strong> Sağ Tık / E / Q / L2 / DÜRBÜN</div>
             <div class="ctrl-item"><strong>Ateş Et:</strong> Sol Tık / Space / R2 / ATEŞ</div>
-            <div class="ctrl-item"><strong>Zoom:</strong> Teker / 1-2-3 / Z / R1 / ▲</div>
+            <div class="ctrl-item"><strong>Zoom:</strong> Teker / 1-2-3 / Z / R1 / ZOOM</div>
             <div class="ctrl-item"><strong>Slow-Mo Odak:</strong> Shift / L1 / L3 / SLOW-MO</div>
-            <div class="ctrl-item"><strong>Optik / İpucu:</strong> N / □ · Tab / R3</div>
-            <div class="ctrl-item"><strong>Ayarlar / Yeni:</strong> G / Esc / R</div>
+            <div class="ctrl-item"><strong>Gece / Optik:</strong> N / □ · GECE / OPTİK</div>
+            <div class="ctrl-item"><strong>Joystick / İpucu:</strong> Sol Alt · Tab / İPUCU</div>
           </div>
           <div class="modal-actions" style="justify-content:flex-start;">
             <button id="start-btn" class="btn btn-primary" type="button">Göreve Başla</button>
@@ -721,6 +749,22 @@ THE SOFTWARE.</pre>
       </div>
       <div class="settings-grid">
         <div class="setting-row">
+          <div class="setting-label"><span>Mobil Modu (Joystick &amp; Tuşlar)</span></div>
+          <select id="opt-mobile-mode">
+            <option value="auto">Otomatik (Dokunmatik / Dar Ekran)</option>
+            <option value="on">Açık (Sanal Joystick + Tuşlar)</option>
+            <option value="off">Kapalı (Sadece Fare/Klavye)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Optik Mod</span></div>
+          <select id="opt-optic">
+            <option value="sunset">Gün Batımı</option>
+            <option value="night">Gece Görüşü (NVG)</option>
+            <option value="thermal">Termal FLIR</option>
+          </select>
+        </div>
+        <div class="setting-row">
           <div class="setting-label"><span>Fare / Dokunmatik Hassasiyeti</span><span class="val mono" id="val-mouse-sens">1.00</span></div>
           <input id="opt-mouse-sens" type="range" min="0.2" max="3.0" step="0.05" value="1.0" />
         </div>
@@ -729,7 +773,7 @@ THE SOFTWARE.</pre>
           <input id="opt-scope-mult" type="range" min="0.1" max="1.0" step="0.02" value="0.42" />
         </div>
         <div class="setting-row">
-          <div class="setting-label"><span>DualSense Analog Hassasiyeti</span><span class="val mono" id="val-gp-sens">1.20</span></div>
+          <div class="setting-label"><span>DualSense / Joystick Hassasiyeti</span><span class="val mono" id="val-gp-sens">1.20</span></div>
           <input id="opt-gp-sens" type="range" min="0.2" max="3.0" step="0.05" value="1.2" />
         </div>
         <div class="setting-row">
@@ -754,14 +798,6 @@ THE SOFTWARE.</pre>
             <option value="low">Düşük</option>
             <option value="medium">Orta</option>
             <option value="high" selected>Yüksek</option>
-          </select>
-        </div>
-        <div class="setting-row" style="grid-column:1 / -1;">
-          <div class="setting-label"><span>Optik Mod</span></div>
-          <select id="opt-optic">
-            <option value="sunset">Gün Batımı</option>
-            <option value="night">Gece Görüşü (NVG)</option>
-            <option value="thermal">Termal FLIR</option>
           </select>
         </div>
       </div>
@@ -822,6 +858,7 @@ const SETTINGS_KEY = 'avadeonsnipergame_settings';
 const AGE_SKIP_KEY = 'avadeonsnipergame_age_skip';
 
 const DEFAULT_SETTINGS = {
+  mobileMode: 'auto', // auto | on | off
   mouseSens: 1.0,
   scopeMult: 0.42,
   gpSens: 1.2,
@@ -890,7 +927,9 @@ const STATE = {
   lastMouseX: 0,
   lastMouseY: 0,
   activeTouchId: null,
-  touchDragDist: 0,
+  joyPointerId: null,
+  joyX: 0,
+  joyY: 0,
   hitstopUntil: 0,
   shotCooldownUntil: 0,
   compassUntil: 0,
@@ -904,8 +943,17 @@ const STATE = {
   gpConnected: false
 };
 
+function isAutoMobile() {
+  return matchMedia('(hover: none) and (pointer: coarse)').matches || window.innerWidth <= 780;
+}
+
 function syncBodyMode() {
-  document.body.classList.toggle('playing-mobile', STATE.phase === 'playing' && !STATE.settingsOpen && !STATE.ageOpen && !STATE.legalOpen);
+  const isPlaying = STATE.phase === 'playing' && !STATE.settingsOpen && !STATE.ageOpen && !STATE.legalOpen;
+  document.body.classList.toggle('playing-mobile', isPlaying);
+  const forceOn = SETTINGS.mobileMode === 'on' || (SETTINGS.mobileMode === 'auto' && isAutoMobile());
+  const forceOff = SETTINGS.mobileMode === 'off';
+  document.body.classList.toggle('mobile-ui-active', forceOn && !forceOff);
+  document.body.classList.toggle('mobile-ui-off', forceOff);
 }
 
 function showError(title, err) {
@@ -1026,6 +1074,7 @@ const AudioSys = {
 };
 
 function syncSettingsUI() {
+  document.getElementById('opt-mobile-mode').value = SETTINGS.mobileMode;
   document.getElementById('opt-mouse-sens').value = SETTINGS.mouseSens;
   document.getElementById('val-mouse-sens').textContent = SETTINGS.mouseSens.toFixed(2);
   document.getElementById('opt-scope-mult').value = SETTINGS.scopeMult;
@@ -1075,7 +1124,7 @@ function showAgeModal() {
 }
 
 function requestLockSafe() {
-  if (matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+  if (SETTINGS.mobileMode === 'on' || matchMedia('(hover: none) and (pointer: coarse)').matches) return;
   try {
     const c = document.getElementById('game-canvas');
     if (c && c.requestPointerLock) {
@@ -1144,7 +1193,7 @@ document.getElementById('settings-clear-storage-btn').addEventListener('click', 
 let renderer, scene, camera, sunLight, hemiLight, rimLight, studioScene, raycaster, envMapRT;
 let envMaterials = [], lampLights = [], lampGlobes = [], waterRings = [], sprayParticles = [], benchSeats = [];
 let npcs = [], targetNpc = null, tracers = [], dustPuffs = [], impactRings = [], customGlbRoot = null;
-let startMissionFn = () => {}, fireShotFn = () => {}, toggleScopeFn = () => {}, cycleZoomFn = () => {}, cycleOpticFn = () => {};
+let startMissionFn = () => {}, fireShotFn = () => {}, toggleScopeFn = () => {}, cycleZoomFn = () => {}, cycleOpticFn = () => {}, toggleNightVisionFn = () => {};
 let applyOpticFn = () => {}, applyGraphicsFn = () => {}, updateTargetUIFn = () => {}, spawnCrowdFn = () => {};
 
 function buildEnvironmentMap(pmrem) {
@@ -1289,7 +1338,6 @@ function bootGame() {
     return mat;
   }
 
-  // Sky Gradient Dome + Sun Disc
   const skyGeo = new THREE.SphereGeometry(160, 28, 18);
   const skyCan = document.createElement('canvas'); skyCan.width = 16; skyCan.height = 128;
   const sCtx = skyCan.getContext('2d');
@@ -1302,7 +1350,6 @@ function bootGame() {
   const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(7.5, 24), new THREE.MeshBasicMaterial({ color: '#ffedd5', fog: false }));
   sunDisc.position.set(58, 44, -95); sunDisc.lookAt(0, 14.5, 20.5); scene.add(sunDisc);
 
-  // Plaza
   const cobble = makeCobbleTextures(256);
   const groundMat = regMat(new THREE.MeshStandardMaterial({
     map: cobble.map, roughnessMap: cobble.roughnessMap, bumpMap: cobble.bumpMap, bumpScale: 0.045, roughness: 0.86, metalness: 0.14
@@ -1314,7 +1361,6 @@ function bootGame() {
   const inlay = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.82, 44), regMat(new THREE.MeshStandardMaterial({ color: '#9c9284', roughness: 0.72 }), '#9c9284'));
   inlay.rotation.x = -Math.PI / 2; inlay.position.y = 0.015; inlay.receiveShadow = true; scene.add(inlay);
 
-  // Tiered Fountain + Spray
   const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.45, 0.82, 8), marbleMat);
   basin.position.y = 0.41; basin.castShadow = true; basin.receiveShadow = true; scene.add(basin);
   const water = new THREE.Mesh(new THREE.CylinderGeometry(2.78, 2.78, 0.64, 8),
@@ -1339,7 +1385,6 @@ function bootGame() {
     scene.add(sp); sprayParticles.push(sp);
   }
 
-  // Benches
   const woodMat = regMat(new THREE.MeshStandardMaterial({ color: '#7c4d2e', roughness: 0.76 }), '#7c4d2e');
   const ironMat = regMat(new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.38, metalness: 0.78 }), '#1f2937');
   [
@@ -1355,7 +1400,6 @@ function bootGame() {
     scene.add(b); benchSeats.push(cfg);
   });
 
-  // Street Lamps
   [[-9.2, -9.2], [9.2, -9.2], [-10.2, 0], [10.2, 0], [-8.8, 8.8], [8.8, 8.8]].forEach(([x, z]) => {
     const lg = new THREE.Group(); lg.position.set(x, 0, z);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.7, 8), ironMat); base.position.y = 0.35; base.castShadow = true; lg.add(base);
@@ -1366,7 +1410,6 @@ function bootGame() {
     scene.add(lg);
   });
 
-  // Trees
   const trunkMat = regMat(new THREE.MeshStandardMaterial({ color: '#5b3a24', roughness: 0.9 }), '#5b3a24');
   const leaf1 = regMat(new THREE.MeshStandardMaterial({ color: '#2f5d3a', roughness: 0.85 }), '#2f5d3a');
   const leaf2 = regMat(new THREE.MeshStandardMaterial({ color: '#3b7345', roughness: 0.85 }), '#3b7345');
@@ -1386,7 +1429,6 @@ function bootGame() {
     scene.add(t);
   });
 
-  // Cafe tables & umbrellas
   const umbMat = regMat(new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.78 }), '#b45309');
   [[-11.8, -6.2], [-11.8, 3.6], [11.8, -6.2], [11.8, 3.6]].forEach(([x, z]) => {
     const cg = new THREE.Group(); cg.position.set(x, 0, z);
@@ -1396,7 +1438,6 @@ function bootGame() {
     scene.add(cg);
   });
 
-  // Buildings + Architectural Trim
   const roofMat = regMat(new THREE.MeshStandardMaterial({ color: '#8f3f2f', roughness: 0.82 }), '#8f3f2f');
   const trimMat = regMat(new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: 0.55 }), '#efe9dc');
   const winMat = new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#ffcf7d', emissiveIntensity: 0.42, roughness: 0.18, metalness: 0.35 });
@@ -1425,7 +1466,6 @@ function bootGame() {
     }
   }
 
-  // Atmospheric Dust
   const dustGeo = new THREE.BufferGeometry();
   const dPos = new Float32Array(120 * 3);
   for (let i = 0; i < 120; i++) {
@@ -1732,6 +1772,7 @@ function bootGame() {
     document.getElementById('hud-optic').textContent = OPTIC_NAMES[mode] || 'Gün Batımı';
     document.getElementById('scope-optic-val').textContent = OPTIC_NAMES[mode] || 'Gün Batımı';
     document.getElementById('opt-optic').value = mode;
+    document.getElementById('touch-nvg-btn').classList.toggle('nvg-on', mode === 'night');
     const ov = document.getElementById('scope-overlay');
     ov.classList.remove('night', 'thermal');
 
@@ -1762,6 +1803,13 @@ function bootGame() {
       envMaterials.forEach((m) => { m.color.set('#1e3a5f'); m.emissive.set('#082f49'); m.emissiveIntensity = 0.25; });
       npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.set('#fef08a'); o.material.emissive.set('#f97316'); o.material.emissiveIntensity = 1.25; } }));
     }
+  };
+
+  toggleNightVisionFn = function () {
+    const next = SETTINGS.optic === 'night' ? 'sunset' : 'night';
+    applyOpticFn(next); saveSettings();
+    AudioSys.click(next === 'night' ? 1040 : 620, 0.05);
+    showToast(next === 'night' ? 'Gece Görüşü (NVG) Açık' : 'Gün Batımı Modu');
   };
 
   applyGraphicsFn = function (q) {
@@ -1818,7 +1866,7 @@ function bootGame() {
 
   function showResult(win, hitType, dist, elapsed, pts) {
     STATE.phase = win ? 'win' : 'fail';
-    STATE.isScoped = false; syncBodyMode(); updateScopeUI();
+    STATE.isScoped = false; STATE.joyX = 0; STATE.joyY = 0; syncBodyMode(); updateScopeUI();
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
     document.getElementById('result-title').textContent = win ? 'Hedef Etkisiz' : 'Sivil Vuruldu';
     document.getElementById('result-title').style.color = win ? '#10b981' : '#f43f5e';
@@ -1883,6 +1931,7 @@ function bootGame() {
     if (advance) { STATE.mission++; spawnCrowdFn(); }
     STATE.phase = 'playing'; STATE.missionStartTime = performance.now();
     STATE.isScoped = false; STATE.zoomIdx = 0; STATE.yaw = 0; STATE.pitch = -0.50; STATE.stamina = 100;
+    STATE.joyX = 0; STATE.joyY = 0;
     syncBodyMode();
     document.getElementById('hud-mission').textContent = STATE.mission;
     document.getElementById('start-screen').classList.add('hidden');
@@ -1944,7 +1993,7 @@ function bootGame() {
   document.getElementById('settings-save-btn').addEventListener('click', closeSettings);
   document.getElementById('settings-reset-btn').addEventListener('click', () => {
     Object.assign(SETTINGS, DEFAULT_SETTINGS);
-    applyGraphicsFn(SETTINGS.gfx); applyOpticFn(SETTINGS.optic); syncSettingsUI(); saveSettings();
+    applyGraphicsFn(SETTINGS.gfx); applyOpticFn(SETTINGS.optic); syncBodyMode(); syncSettingsUI(); saveSettings();
     showToast('Ayarlar sıfırlandı.');
   });
 
@@ -1968,8 +2017,14 @@ function bootGame() {
   bindRange('opt-vol', 'volume', (v) => document.getElementById('val-vol').textContent = `${v}%`);
   document.getElementById('opt-gfx').addEventListener('change', (e) => applyGraphicsFn(e.target.value));
   document.getElementById('opt-optic').addEventListener('change', (e) => applyOpticFn(e.target.value));
+  document.getElementById('opt-mobile-mode').addEventListener('change', (e) => {
+    SETTINGS.mobileMode = e.target.value;
+    saveSettings(); syncBodyMode();
+    showToast(e.target.value === 'on' ? 'Mobil Modu Açık' : (e.target.value === 'off' ? 'Mobil Modu Kapalı' : 'Mobil Modu Otomatik'));
+  });
 
   // Mobile Touch Buttons
+  document.getElementById('touch-nvg-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleNightVisionFn(); });
   document.getElementById('touch-scope-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleScopeFn(); });
   document.getElementById('touch-zoom-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); cycleZoomFn(1); });
   document.getElementById('touch-optic-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); cycleOpticFn(); });
@@ -1979,15 +2034,50 @@ function bootGame() {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => slowBtn.addEventListener(ev, () => { STATE.slowMo = false; slowBtn.classList.remove('active'); }));
   document.getElementById('touch-fire-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); fireShotFn(); });
 
+  // Virtual Joystick Pointer Handling
+  const joyBase = document.getElementById('joystick-base');
+  const joyKnob = document.getElementById('joystick-knob');
+  const JOY_MAX = 36;
+  function updateJoystick(clientX, clientY) {
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > JOY_MAX) { dx = (dx / dist) * JOY_MAX; dy = (dy / dist) * JOY_MAX; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    STATE.joyX = dx / JOY_MAX;
+    STATE.joyY = dy / JOY_MAX;
+  }
+  function resetJoystick() {
+    STATE.joyPointerId = null;
+    STATE.joyX = 0; STATE.joyY = 0;
+    joyKnob.style.transform = 'translate(-50%, -50%)';
+  }
+  joyBase.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); AudioSys.init();
+    STATE.joyPointerId = e.pointerId;
+    joyBase.setPointerCapture(e.pointerId);
+    updateJoystick(e.clientX, e.clientY);
+  });
+  joyBase.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== STATE.joyPointerId) return;
+    updateJoystick(e.clientX, e.clientY);
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => joyBase.addEventListener(ev, (e) => {
+    if (e.pointerId === STATE.joyPointerId) resetJoystick();
+  }));
+
   // Touch Aim Drag on Canvas
+  const clampAim = () => { STATE.yaw = Math.max(-0.92, Math.min(0.92, STATE.yaw)); STATE.pitch = Math.max(-1.12, Math.min(-0.10, STATE.pitch)); };
+
   canvas.addEventListener('touchstart', (e) => {
     if (STATE.phase !== 'playing' || STATE.ageOpen || STATE.settingsOpen || STATE.legalOpen) return;
     if (STATE.activeTouchId !== null) return;
     const t = e.changedTouches[0];
     STATE.activeTouchId = t.identifier;
-    STATE.lastMouseX = t.clientX;
-    STATE.lastMouseY = t.clientY;
-    STATE.touchDragDist = 0;
+    STATE.lastMouseX = t.clientX; STATE.lastMouseY = t.clientY;
   }, { passive: true });
   canvas.addEventListener('touchmove', (e) => {
     if (STATE.phase !== 'playing' || STATE.activeTouchId === null) return;
@@ -1995,7 +2085,6 @@ function bootGame() {
       if (t.identifier === STATE.activeTouchId) {
         const dx = t.clientX - STATE.lastMouseX;
         const dy = t.clientY - STATE.lastMouseY;
-        STATE.touchDragDist += Math.hypot(dx, dy);
         STATE.lastMouseX = t.clientX; STATE.lastMouseY = t.clientY;
         const zoomScale = STATE.isScoped ? (SETTINGS.scopeMult * (4 / ZOOM_LEVELS[STATE.zoomIdx])) : 1.0;
         const factor = zoomScale * SETTINGS.mouseSens * 0.0046;
@@ -2018,7 +2107,6 @@ function bootGame() {
     document.getElementById('lock-text').textContent = STATE.pointerLocked ? 'Fare Kilidi' : 'Serbest Fare';
     document.getElementById('lock-dot').className = STATE.pointerLocked ? 'dot on' : 'dot warn';
   });
-  const clampAim = () => { STATE.yaw = Math.max(-0.92, Math.min(0.92, STATE.yaw)); STATE.pitch = Math.max(-1.12, Math.min(-0.10, STATE.pitch)); };
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('mousedown', (e) => {
@@ -2054,6 +2142,7 @@ function bootGame() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    syncBodyMode();
   });
 
   function pollGamepad(dt) {
@@ -2107,6 +2196,15 @@ function bootGame() {
     requestAnimationFrame(animate);
     const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
     pollGamepad(rawDt);
+
+    // Virtual joystick aim
+    if (STATE.phase === 'playing' && !STATE.settingsOpen && (Math.abs(STATE.joyX) > 0.04 || Math.abs(STATE.joyY) > 0.04)) {
+      const zoomScale = STATE.isScoped ? (SETTINGS.scopeMult * (4 / ZOOM_LEVELS[STATE.zoomIdx])) : 1.0;
+      const spd = zoomScale * SETTINGS.gpSens * 1.15 * rawDt;
+      STATE.yaw -= STATE.joyX * spd;
+      STATE.pitch -= STATE.joyY * spd;
+      clampAim();
+    }
 
     const wantsSlow = (STATE.keys['ShiftLeft'] || STATE.keys['ShiftRight'] || STATE.slowMo) && STATE.phase === 'playing';
     let slowActive = false;
@@ -2233,6 +2331,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { STATE.keys[e.code] = false; });
 
+syncBodyMode();
 if (safeGet(AGE_SKIP_KEY) === '1') {
   handleAgeAccepted();
 } else {
