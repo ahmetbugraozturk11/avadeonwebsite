@@ -28,7 +28,7 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>avadeonsnipergame | 3D Keskin Nişancı</title>
 
@@ -58,9 +58,13 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       --rose: #f43f5e;
       --text: #f1f5f9;
       --muted: #94a3b8;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
     }
 
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    *, *::before, *::after { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: #050811; color: var(--text);
@@ -76,10 +80,10 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 
     .glass {
       background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
     }
 
     /* Buttons */
@@ -88,7 +92,7 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       padding: 11px 18px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
       cursor: pointer; transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
     }
-    .btn:active { transform: scale(0.97); }
+    .btn:active { transform: scale(0.96); }
     .btn-primary {
       color: #061018;
       background: linear-gradient(135deg, #38bdf8, #10b981);
@@ -101,11 +105,11 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       box-shadow: 0 8px 24px rgba(245, 158, 11, 0.30);
     }
     .btn-secondary {
-      color: #e2e8f0; background: rgba(30, 41, 59, 0.82); border-color: rgba(148,163,184,0.28);
+      color: #e2e8f0; background: rgba(30, 41, 59, 0.84); border-color: rgba(148,163,184,0.28);
     }
     .btn-secondary:hover { border-color: rgba(56,189,248,0.55); background: rgba(51,65,85,0.88); }
     .btn-danger {
-      color: #fecdd3; background: rgba(136,19,55,0.48); border-color: rgba(244,63,94,0.45);
+      color: #fecdd3; background: rgba(136,19,55,0.52); border-color: rgba(244,63,94,0.45);
     }
     .btn-danger:hover { background: rgba(159,18,57,0.68); }
     .link-btn {
@@ -134,8 +138,9 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     /* Modals */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 60;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-      background: rgba(2, 6, 16, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
+      background: rgba(2, 6, 16, 0.74);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
     #age-modal { z-index: 100; background: rgba(2, 6, 16, 0.94); }
@@ -208,7 +213,7 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       border: 1px solid rgba(148,163,184,0.22); text-align: center;
     }
     .brief-photo-box img {
-      width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 11px; background: #0f172a; display: block;
+      width: 100%; max-height: 240px; aspect-ratio: 2/3; object-fit: cover; border-radius: 11px; background: #0f172a; display: block; margin: 0 auto;
     }
     .ctrl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
     @media (max-width: 480px) { .ctrl-grid { grid-template-columns: 1fr; } }
@@ -260,24 +265,33 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     /* HUD */
     #hud {
       position: fixed; inset: 0; z-index: 30; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(10px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal));
     }
-    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
 
     #target-card {
       pointer-events: auto; width: 196px; border-radius: 18px; padding: 10px;
       border-color: rgba(56,189,248,0.34);
     }
-    @media (max-width: 640px) { #target-card { width: 152px; padding: 8px; } }
+    @media (max-width: 680px) {
+      #target-card { width: 126px; padding: 7px; border-radius: 14px; }
+      .trait-chips { display: none !important; }
+      .stats-bar { font-size: 10.5px !important; padding: 6px 10px !important; gap: 7px !important; }
+      #stamina-wrap { width: 104px !important; }
+      .keys-strip, #hud-legal-btn, #gamepad-pill { display: none !important; }
+      .status-pill { padding: 5px 8px !important; font-size: 10px !important; }
+      #hud-settings-btn { padding: 6px 10px !important; font-size: 11px !important; }
+    }
     .target-head {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px; font-size: 10.5px; font-weight: 800; color: var(--cyan); letter-spacing: 0.05em;
+      margin-bottom: 5px; font-size: 10px; font-weight: 800; color: var(--cyan); letter-spacing: 0.05em;
     }
-    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 5px; }
     .tab-btn {
-      border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; padding: 4px 6px;
-      font-size: 10.5px; font-weight: 700; color: #cbd5e1; background: rgba(15,23,42,0.75); cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; padding: 3px 5px;
+      font-size: 10px; font-weight: 700; color: #cbd5e1; background: rgba(15,23,42,0.75); cursor: pointer;
     }
     .tab-btn.active { color: #061018; background: var(--cyan); border-color: var(--cyan); }
     #target-photo-wrap {
@@ -296,8 +310,8 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     .stats-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; font-size: 12px; flex-wrap: wrap; }
     .stats-bar strong { color: #7dd3fc; }
 
-    .top-right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
-    .top-right-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .top-right-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .status-pill {
       pointer-events: auto; padding: 7px 11px; border-radius: 11px;
       font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: #e2e8f0;
@@ -316,6 +330,32 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
     .keys-strip { display: flex; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-radius: 12px; font-size: 11px; color: #cbd5e1; }
     .keys-strip strong { color: #fde68a; }
 
+    /* Mobile Touch Controls */
+    #mobile-controls {
+      position: fixed; inset: 0; z-index: 34; pointer-events: none;
+      display: none; justify-content: space-between; align-items: flex-end;
+      padding: calc(12px + var(--sat)) calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal));
+    }
+    @media (hover: none) and (pointer: coarse), (max-width: 780px) {
+      body.playing-mobile #mobile-controls { display: flex; }
+    }
+    .touch-cluster { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+    .touch-row { display: flex; gap: 10px; align-items: center; }
+    .touch-btn {
+      min-width: 62px; height: 54px; padding: 0 12px; border-radius: 16px;
+      border: 1px solid rgba(148,163,184,0.34); background: rgba(10,15,25,0.72);
+      backdrop-filter: blur(10px); color: #f8fafc; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      touch-action: none;
+    }
+    .touch-btn.active, .touch-btn:active { background: rgba(56,189,248,0.34); border-color: var(--cyan); transform: scale(0.95); }
+    .touch-fire {
+      min-width: 92px; height: 74px; border-radius: 22px; font-size: 14px;
+      color: #061018; border-color: rgba(251,191,36,0.75);
+      background: linear-gradient(135deg, #fbbf24, #f43f5e);
+      box-shadow: 0 10px 26px rgba(244,63,94,0.35);
+    }
+
     /* Focus stamina bar */
     #stamina-wrap {
       width: 140px; height: 6px; border-radius: 999px; overflow: hidden;
@@ -325,21 +365,21 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 
     /* Hip Crosshair & Hit marker */
     #hip-crosshair {
-      position: fixed; left: 50%; top: 50%; width: 22px; height: 22px;
-      transform: translate(-50%, -50%); pointer-events: none; z-index: 20; opacity: 0.78;
+      position: fixed; left: 50%; top: 50%; width: 24px; height: 24px;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 20; opacity: 0.85;
     }
     #hip-crosshair::before, #hip-crosshair::after {
-      content: ''; position: absolute; background: rgba(248,250,252,0.9); box-shadow: 0 0 4px rgba(0,0,0,0.8);
+      content: ''; position: absolute; background: rgba(248,250,252,0.92); box-shadow: 0 0 6px rgba(0,0,0,0.9);
     }
-    #hip-crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
-    #hip-crosshair::after { top: 10px; left: 0; width: 22px; height: 2px; }
+    #hip-crosshair::before { left: 11px; top: 0; width: 2px; height: 24px; }
+    #hip-crosshair::after { top: 11px; left: 0; width: 24px; height: 2px; }
 
     #hit-marker {
-      position: fixed; left: 50%; top: 50%; width: 32px; height: 32px;
+      position: fixed; left: 50%; top: 50%; width: 34px; height: 34px;
       transform: translate(-50%, -50%) scale(0.8); pointer-events: none; z-index: 29; opacity: 0;
       transition: opacity 0.12s ease, transform 0.12s ease;
     }
-    #hit-marker.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    #hit-marker.show { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
 
     /* Scope Overlay */
     #scope-overlay { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
@@ -368,20 +408,25 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
       display: flex; gap: 14px; padding: 6px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 800; color: #e2e8f0;
       background: rgba(2,6,23,0.75); border: 1px solid rgba(148,163,184,0.28);
+      white-space: nowrap;
+    }
+    @media (max-width: 680px) {
+      #scope-readout { top: calc(50% + 118px); gap: 8px; font-size: 10px; padding: 5px 10px; }
     }
     #scope-readout strong { color: var(--amber); }
 
     #compass-hint {
-      position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(96px + var(--sab)); left: 50%; transform: translateX(-50%);
       z-index: 35; pointer-events: none; padding: 7px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 800; color: #fef3c7;
       border: 1px solid rgba(245,158,11,0.55); background: rgba(15,23,42,0.88);
+      white-space: nowrap;
     }
 
     #muzzle-flash {
       position: fixed; inset: 0; pointer-events: none; z-index: 28;
-      background: radial-gradient(circle at 50% 50%, rgba(254,243,199,0.52), transparent 55%);
-      opacity: 0; transition: opacity 0.08s ease;
+      background: radial-gradient(circle at 50% 50%, rgba(254,243,199,0.58), rgba(251,146,60,0.16) 28%, transparent 58%);
+      opacity: 0; transition: opacity 0.07s ease;
     }
 
     /* Result Modal */
@@ -395,11 +440,12 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 
     /* Toast */
     #toast {
-      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: calc(74px + var(--sat)); left: 50%; transform: translateX(-50%);
       z-index: 160; padding: 8px 16px; border-radius: 999px;
       font-size: 12.5px; font-weight: 700; color: #f8fafc;
       background: rgba(15,23,42,0.94); border: 1px solid rgba(56,189,248,0.45);
       pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+      white-space: nowrap;
     }
     #toast.show { opacity: 1; }
   </style>
@@ -453,7 +499,25 @@ Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader ekl
 
   <div id="compass-hint" class="hidden mono"></div>
 
-  <!-- Loading Overlay (only shown briefly after age confirmation while loading Three.js) -->
+  <!-- Mobile Touch Controls -->
+  <div id="mobile-controls" aria-label="Mobil Kontroller">
+    <div class="touch-cluster">
+      <div class="touch-row">
+        <button id="touch-scope-btn" class="touch-btn mono" type="button">DÜRBÜN</button>
+        <button id="touch-zoom-btn" class="touch-btn mono" type="button">ZOOM</button>
+      </div>
+      <div class="touch-row">
+        <button id="touch-optic-btn" class="touch-btn mono" type="button">OPTİK</button>
+        <button id="touch-hint-btn" class="touch-btn mono" type="button">İPUCU</button>
+      </div>
+    </div>
+    <div class="touch-cluster" style="align-items:flex-end;">
+      <button id="touch-slow-btn" class="touch-btn mono" type="button">SLOW-MO</button>
+      <button id="touch-fire-btn" class="touch-btn touch-fire mono" type="button">ATEŞ</button>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
   <div id="loading-overlay" class="hidden">
     <div class="spinner"></div>
     <div id="loading-text" style="font-size:13.5px;color:#e2e8f0;font-weight:700;">3D motor yükleniyor...</div>
@@ -561,10 +625,10 @@ THE SOFTWARE.</pre>
         </div>
         <div>
           <div class="ctrl-grid">
-            <div class="ctrl-item"><strong>Dürbün (Aç/Kapa):</strong> Sağ Tık / E / Q / L2</div>
-            <div class="ctrl-item"><strong>Ateş Et:</strong> Sol Tık / Space / R2</div>
+            <div class="ctrl-item"><strong>Dürbün (Aç/Kapa):</strong> Sağ Tık / E / Q / L2 / Dokunmatik</div>
+            <div class="ctrl-item"><strong>Ateş Et:</strong> Sol Tık / Space / R2 / ATEŞ</div>
             <div class="ctrl-item"><strong>Zoom:</strong> Teker / 1-2-3 / Z / R1 / ▲</div>
-            <div class="ctrl-item"><strong>Slow-Mo Odak:</strong> Shift / L1 / L3</div>
+            <div class="ctrl-item"><strong>Slow-Mo Odak:</strong> Shift / L1 / L3 / SLOW-MO</div>
             <div class="ctrl-item"><strong>Optik / İpucu:</strong> N / □ · Tab / R3</div>
             <div class="ctrl-item"><strong>Ayarlar / Yeni:</strong> G / Esc / R</div>
           </div>
@@ -586,7 +650,7 @@ THE SOFTWARE.</pre>
     <div class="hud-top">
       <div id="target-card" class="glass">
         <div class="target-head mono">
-          <span>HEDEF DOSYASI</span>
+          <span>HEDEF</span>
           <span id="hud-target-id">#01</span>
         </div>
         <div class="tab-row">
@@ -642,8 +706,8 @@ THE SOFTWARE.</pre>
 
   <!-- Enlarged Photo Preview Modal -->
   <div id="photo-zoom-modal" class="modal-overlay hidden">
-    <div class="glass" style="padding:14px;border-radius:20px;max-width:90vw;text-align:center;">
-      <img id="photo-zoom-img" alt="Büyütülmüş Hedef" style="max-height:72vh;max-width:82vw;border-radius:14px;display:block;" />
+    <div class="glass" style="padding:14px;border-radius:20px;max-width:92vw;text-align:center;">
+      <img id="photo-zoom-img" alt="Büyütülmüş Hedef" style="max-height:70vh;max-width:84vw;border-radius:14px;display:block;" />
       <button id="photo-zoom-close" class="btn btn-secondary" type="button" style="margin-top:10px;width:100%;">Kapat</button>
     </div>
   </div>
@@ -657,7 +721,7 @@ THE SOFTWARE.</pre>
       </div>
       <div class="settings-grid">
         <div class="setting-row">
-          <div class="setting-label"><span>Fare Hassasiyeti</span><span class="val mono" id="val-mouse-sens">1.00</span></div>
+          <div class="setting-label"><span>Fare / Dokunmatik Hassasiyeti</span><span class="val mono" id="val-mouse-sens">1.00</span></div>
           <input id="opt-mouse-sens" type="range" min="0.2" max="3.0" step="0.05" value="1.0" />
         </div>
         <div class="setting-row">
@@ -754,30 +818,6 @@ THE SOFTWARE.</pre>
   </div>
 
   <script type="module">
-/*
-The MIT License
-
-Copyright © 2010-2024 three.js authors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
 const SETTINGS_KEY = 'avadeonsnipergame_settings';
 const AGE_SKIP_KEY = 'avadeonsnipergame_age_skip';
 
@@ -829,7 +869,7 @@ let engineSourceLabel = 'Yüklenmedi';
 let engineBooted = false;
 
 const STATE = {
-  phase: 'age', // age | loading | start | playing | win | fail
+  phase: 'age',
   ageOpen: true,
   legalOpen: false,
   settingsOpen: false,
@@ -849,6 +889,8 @@ const STATE = {
   dragDist: 0,
   lastMouseX: 0,
   lastMouseY: 0,
+  activeTouchId: null,
+  touchDragDist: 0,
   hitstopUntil: 0,
   shotCooldownUntil: 0,
   compassUntil: 0,
@@ -861,6 +903,10 @@ const STATE = {
   prevGpButtons: [],
   gpConnected: false
 };
+
+function syncBodyMode() {
+  document.body.classList.toggle('playing-mobile', STATE.phase === 'playing' && !STATE.settingsOpen && !STATE.ageOpen && !STATE.legalOpen);
+}
 
 function showError(title, err) {
   const ov = document.getElementById('error-overlay');
@@ -878,27 +924,19 @@ function showToast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
 }
 
-/* =====================================================================
-   LOCAL-FIRST THREE.JS LOADER (ZERO NETWORK BEFORE AGE CONFIRMATION)
-   ===================================================================== */
 async function loadThreeEngine() {
   try {
     const localMod = await import('./vendor/three.module.min.js');
     THREE = localMod;
     engineSourceLabel = 'Motor: Yerel (./vendor)';
     return THREE;
-  } catch (_) {
-    // Expected silent fallback if ./vendor/ is not present
-  }
+  } catch (_) {}
   const cdnMod = await import('three');
   THREE = cdnMod;
   engineSourceLabel = 'Motor: CDN jsDelivr 0.170.0';
   return THREE;
 }
 
-/* =====================================================================
-   SYNTHESIZED WEB AUDIO (UNLOCKED ONLY AFTER USER GESTURE)
-   ===================================================================== */
 const AudioSys = {
   ctx: null,
   init() {
@@ -987,9 +1025,6 @@ const AudioSys = {
   }
 };
 
-/* =====================================================================
-   MODALS & UI (AVAILABLE IMMEDIATELY BEFORE THREE.JS LOADS)
-   ===================================================================== */
 function syncSettingsUI() {
   document.getElementById('opt-mouse-sens').value = SETTINGS.mouseSens;
   document.getElementById('val-mouse-sens').textContent = SETTINGS.mouseSens.toFixed(2);
@@ -1012,28 +1047,27 @@ function syncSettingsUI() {
 }
 
 function openLegal() {
-  STATE.legalOpen = true;
+  STATE.legalOpen = true; syncBodyMode();
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
   document.getElementById('legal-modal').classList.remove('hidden');
 }
 function closeLegal() {
-  STATE.legalOpen = false;
+  STATE.legalOpen = false; syncBodyMode();
   document.getElementById('legal-modal').classList.add('hidden');
 }
 function openSettings() {
-  STATE.settingsOpen = true;
+  STATE.settingsOpen = true; syncBodyMode();
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
   syncSettingsUI();
   document.getElementById('settings-modal').classList.remove('hidden');
 }
 function closeSettings() {
-  STATE.settingsOpen = false;
-  saveSettings();
+  STATE.settingsOpen = false; saveSettings(); syncBodyMode();
   document.getElementById('settings-modal').classList.add('hidden');
   if (STATE.phase === 'playing' && !STATE.ageOpen && !STATE.legalOpen) requestLockSafe();
 }
 function showAgeModal() {
-  STATE.ageOpen = true;
+  STATE.ageOpen = true; syncBodyMode();
   document.getElementById('age-prompt-view').classList.remove('hidden');
   document.getElementById('age-declined-view').classList.add('hidden');
   document.getElementById('age-modal').classList.remove('hidden');
@@ -1041,6 +1075,7 @@ function showAgeModal() {
 }
 
 function requestLockSafe() {
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) return;
   try {
     const c = document.getElementById('game-canvas');
     if (c && c.requestPointerLock) {
@@ -1073,14 +1108,14 @@ async function handleAgeAccepted() {
   AudioSys.init();
 
   if (!engineBooted) {
-    STATE.phase = 'loading';
+    STATE.phase = 'loading'; syncBodyMode();
     document.getElementById('loading-overlay').classList.remove('hidden');
     try {
       await loadThreeEngine();
       bootGame();
       engineBooted = true;
       document.getElementById('loading-overlay').classList.add('hidden');
-      STATE.phase = 'start';
+      STATE.phase = 'start'; syncBodyMode();
       document.getElementById('start-screen').classList.remove('hidden');
       syncSettingsUI();
     } catch (err) {
@@ -1088,6 +1123,7 @@ async function handleAgeAccepted() {
       showError('Three.js Motor Yükleme Hatası:', err);
     }
   } else {
+    STATE.phase = 'start'; syncBodyMode();
     document.getElementById('start-screen').classList.remove('hidden');
   }
 }
@@ -1105,39 +1141,57 @@ document.getElementById('settings-clear-storage-btn').addEventListener('click', 
   showToast(`${count} yerel kayıt temizlendi (localStorage).`);
 });
 
-/* =====================================================================
-   GAME ENGINE (INITIALIZED ONLY AFTER USER CONFIRMS #age-modal)
-   ===================================================================== */
-let renderer, scene, camera, sunLight, hemiLight, studioScene, raycaster;
-let envMaterials = [], lampLights = [], lampGlobes = [], waterRings = [], benchSeats = [];
-let npcs = [], targetNpc = null, tracers = [], dustPuffs = [], customGlbRoot = null;
+let renderer, scene, camera, sunLight, hemiLight, rimLight, studioScene, raycaster, envMapRT;
+let envMaterials = [], lampLights = [], lampGlobes = [], waterRings = [], sprayParticles = [], benchSeats = [];
+let npcs = [], targetNpc = null, tracers = [], dustPuffs = [], impactRings = [], customGlbRoot = null;
 let startMissionFn = () => {}, fireShotFn = () => {}, toggleScopeFn = () => {}, cycleZoomFn = () => {}, cycleOpticFn = () => {};
 let applyOpticFn = () => {}, applyGraphicsFn = () => {}, updateTargetUIFn = () => {}, spawnCrowdFn = () => {};
+
+function buildEnvironmentMap(pmrem) {
+  const envScene = new THREE.Scene();
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(20, 24, 16),
+    new THREE.MeshBasicMaterial({ color: '#4c567a', side: THREE.BackSide })
+  );
+  envScene.add(sky);
+  const sunPanel = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshBasicMaterial({ color: '#ffd29d', side: THREE.DoubleSide }));
+  sunPanel.position.set(12, 9, 8); sunPanel.lookAt(0, 0, 0); envScene.add(sunPanel);
+  const coolPanel = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), new THREE.MeshBasicMaterial({ color: '#7dd3fc', side: THREE.DoubleSide }));
+  coolPanel.position.set(-14, 11, -10); coolPanel.lookAt(0, 0, 0); envScene.add(coolPanel);
+  const rt = pmrem.fromScene(envScene, 0.04);
+  envScene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return rt.texture;
+}
 
 function bootGame() {
   const canvas = document.getElementById('game-canvas');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  envMapRT = buildEnvironmentMap(pmrem);
+  pmrem.dispose();
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showToast('WebGL bağlamı kesildi...'); });
   canvas.addEventListener('webglcontextrestored', () => { showToast('WebGL bağlamı geri yüklendi.'); });
 
   scene = new THREE.Scene();
+  scene.environment = envMapRT;
+  scene.environmentIntensity = 0.45;
   scene.background = new THREE.Color('#28314d');
-  scene.fog = new THREE.FogExp2('#313654', 0.010);
+  scene.fog = new THREE.FogExp2('#313654', 0.0095);
 
-  camera = new THREE.PerspectiveCamera(SETTINGS.fov, window.innerWidth / window.innerHeight, 0.2, 220);
+  camera = new THREE.PerspectiveCamera(SETTINGS.fov, window.innerWidth / window.innerHeight, 0.2, 240);
   camera.position.set(0, 14.5, 20.5);
   camera.rotation.order = 'YXZ';
 
   raycaster = new THREE.Raycaster();
 
-  // Studio scene for target PNG capture
   studioScene = new THREE.Scene();
   studioScene.background = new THREE.Color('#1f2937');
   const sKey = new THREE.DirectionalLight('#fff7ed', 2.4); sKey.position.set(2.5, 4, 3.5); studioScene.add(sKey);
@@ -1145,21 +1199,23 @@ function bootGame() {
   const sRim = new THREE.DirectionalLight('#38bdf8', 1.2); sRim.position.set(0, 3, -3.5); studioScene.add(sRim);
   studioScene.add(new THREE.HemisphereLight('#e2e8f0', '#334155', 0.85));
 
-  // Lights
-  hemiLight = new THREE.HemisphereLight('#93c5fd', '#4338ca', 0.9);
+  hemiLight = new THREE.HemisphereLight('#93c5fd', '#4338ca', 0.95);
   scene.add(hemiLight);
 
-  sunLight = new THREE.DirectionalLight('#ffd199', 2.2);
+  sunLight = new THREE.DirectionalLight('#ffd199', 2.35);
   sunLight.position.set(18, 26, 14);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 90;
   sunLight.shadow.camera.left = -28; sunLight.shadow.camera.right = 28;
   sunLight.shadow.camera.top = 28; sunLight.shadow.camera.bottom = -28;
-  sunLight.shadow.bias = -0.0006;
+  sunLight.shadow.bias = -0.0005;
   scene.add(sunLight);
 
-  // Seeded RNG & Procedural Textures
+  rimLight = new THREE.DirectionalLight('#7dd3fc', 0.65);
+  rimLight.position.set(-16, 18, -18);
+  scene.add(rimLight);
+
   const mulberry32 = (a) => () => {
     let t = a += 0x6D2B79F5;
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -1169,7 +1225,7 @@ function bootGame() {
 
   function makeCobbleTextures(size = 256) {
     const rng = mulberry32(42);
-    const pts = Array.from({ length: 44 }, () => [rng(), rng(), 0.72 + rng() * 0.28]);
+    const pts = Array.from({ length: 48 }, () => [rng(), rng(), 0.72 + rng() * 0.28]);
     const cCan = document.createElement('canvas');
     const rCan = document.createElement('canvas');
     const bCan = document.createElement('canvas');
@@ -1188,20 +1244,20 @@ function bootGame() {
           if (d < d1) { d2 = d1; d1 = d; shade = pts[i][2]; }
           else if (d < d2) d2 = d;
         }
-        const edge = Math.min(1, (d2 - d1) * 18);
-        const puddle = Math.sin(u * Math.PI * 2) * Math.cos(v * Math.PI * 2) > 0.48 ? 1 : 0;
-        const base = (edge > 0.16 ? 115 * shade : 50) + (rng() - 0.5) * 12;
+        const edge = Math.min(1, (d2 - d1) * 19);
+        const puddle = Math.sin(u * Math.PI * 2) * Math.cos(v * Math.PI * 2) > 0.45 ? 1 : 0;
+        const base = (edge > 0.16 ? 118 * shade : 46) + (rng() - 0.5) * 12;
         const p = (y * size + x) * 4;
-        const dark = puddle ? 0.72 : 1;
-        cImg.data[p] = Math.round(base * 1.02 * dark);
+        const dark = puddle ? 0.68 : 1;
+        cImg.data[p] = Math.round(base * 1.03 * dark);
         cImg.data[p + 1] = Math.round(base * 0.99 * dark);
-        cImg.data[p + 2] = Math.round(base * 0.94 * dark);
+        cImg.data[p + 2] = Math.round(base * 0.95 * dark);
         cImg.data[p + 3] = 255;
 
-        const rv = puddle ? 34 : Math.round(165 + (1 - edge) * 65);
+        const rv = puddle ? 28 : Math.round(168 + (1 - edge) * 65);
         rImg.data[p] = rImg.data[p + 1] = rImg.data[p + 2] = rv; rImg.data[p + 3] = 255;
 
-        const bv = Math.round(edge * 220 + rng() * 25);
+        const bv = Math.round(edge * 230 + rng() * 25);
         bImg.data[p] = bImg.data[p + 1] = bImg.data[p + 2] = bv; bImg.data[p + 3] = 255;
       }
     }
@@ -1209,7 +1265,7 @@ function bootGame() {
     const map = new THREE.CanvasTexture(cCan); map.colorSpace = THREE.SRGBColorSpace;
     const roughnessMap = new THREE.CanvasTexture(rCan);
     const bumpMap = new THREE.CanvasTexture(bCan);
-    [map, roughnessMap, bumpMap].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); });
+    [map, roughnessMap, bumpMap].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); });
     return { map, roughnessMap, bumpMap };
   }
 
@@ -1217,8 +1273,8 @@ function bootGame() {
     const rng = mulberry32(seed);
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const ctx = c.getContext('2d'); ctx.fillStyle = hex; ctx.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 650; i++) {
-      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+    for (let i = 0; i < 720; i++) {
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.055)';
       ctx.fillRect(rng() * 128, rng() * 128, 4 + rng() * 10, 4 + rng() * 10);
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
@@ -1233,50 +1289,59 @@ function bootGame() {
     return mat;
   }
 
-  // Sky Gradient Dome
-  const skyGeo = new THREE.SphereGeometry(140, 24, 16);
+  // Sky Gradient Dome + Sun Disc
+  const skyGeo = new THREE.SphereGeometry(160, 28, 18);
   const skyCan = document.createElement('canvas'); skyCan.width = 16; skyCan.height = 128;
   const sCtx = skyCan.getContext('2d');
   const grad = sCtx.createLinearGradient(0, 0, 0, 128);
-  grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#3b4266'); grad.addColorStop(0.85, '#c27a57'); grad.addColorStop(1, '#1e293b');
+  grad.addColorStop(0, '#0b1329'); grad.addColorStop(0.52, '#3b426b'); grad.addColorStop(0.82, '#c87854'); grad.addColorStop(1, '#1e293b');
   sCtx.fillStyle = grad; sCtx.fillRect(0, 0, 16, 128);
   const skyTex = new THREE.CanvasTexture(skyCan); skyTex.colorSpace = THREE.SRGBColorSpace;
-  const skyMesh = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
-  scene.add(skyMesh);
+  scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
 
-  // Build Plaza
+  const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(7.5, 24), new THREE.MeshBasicMaterial({ color: '#ffedd5', fog: false }));
+  sunDisc.position.set(58, 44, -95); sunDisc.lookAt(0, 14.5, 20.5); scene.add(sunDisc);
+
+  // Plaza
   const cobble = makeCobbleTextures(256);
   const groundMat = regMat(new THREE.MeshStandardMaterial({
-    map: cobble.map, roughnessMap: cobble.roughnessMap, bumpMap: cobble.bumpMap, bumpScale: 0.04, roughness: 0.9, metalness: 0.08
+    map: cobble.map, roughnessMap: cobble.roughnessMap, bumpMap: cobble.bumpMap, bumpScale: 0.045, roughness: 0.86, metalness: 0.14
   }), '#b4aca1');
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), groundMat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(88, 88), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-  const marbleMat = regMat(new THREE.MeshStandardMaterial({ color: '#e7e2d8', roughness: 0.38, metalness: 0.05 }), '#e7e2d8');
-  const inlay = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.75, 40), regMat(new THREE.MeshStandardMaterial({ color: '#9c9284', roughness: 0.8 }), '#9c9284'));
+  const marbleMat = regMat(new THREE.MeshStandardMaterial({ color: '#e7e2d8', roughness: 0.34, metalness: 0.08 }), '#e7e2d8');
+  const inlay = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.82, 44), regMat(new THREE.MeshStandardMaterial({ color: '#9c9284', roughness: 0.72 }), '#9c9284'));
   inlay.rotation.x = -Math.PI / 2; inlay.position.y = 0.015; inlay.receiveShadow = true; scene.add(inlay);
 
-  // Tiered Fountain
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.8, 8), marbleMat);
-  basin.position.y = 0.4; basin.castShadow = true; basin.receiveShadow = true; scene.add(basin);
-  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 0.62, 8),
-    new THREE.MeshStandardMaterial({ color: '#2b93b8', roughness: 0.14, metalness: 0.3, transparent: true, opacity: 0.9 }));
+  // Tiered Fountain + Spray
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.45, 0.82, 8), marbleMat);
+  basin.position.y = 0.41; basin.castShadow = true; basin.receiveShadow = true; scene.add(basin);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.78, 2.78, 0.64, 8),
+    new THREE.MeshStandardMaterial({ color: '#2b93b8', roughness: 0.11, metalness: 0.42, transparent: true, opacity: 0.9 }));
   water.position.y = 0.42; scene.add(water);
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.9, 12), marbleMat);
   pillar.position.y = 1.1; pillar.castShadow = true; scene.add(pillar);
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.36, 0.34, 12), marbleMat);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 0.36, 0.34, 12), marbleMat);
   bowl.position.y = 2.02; bowl.castShadow = true; scene.add(bowl);
 
   for (let i = 0; i < 3; i++) {
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.45, 28),
-      new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.75; ring.userData.phase = i / 3;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.46, 28),
+      new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.52, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.76; ring.userData.phase = i / 3;
     waterRings.push(ring); scene.add(ring);
   }
 
-  // 4 Wooden Benches
-  const woodMat = regMat(new THREE.MeshStandardMaterial({ color: '#7c4d2e', roughness: 0.78 }), '#7c4d2e');
-  const ironMat = regMat(new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.45, metalness: 0.7 }), '#1f2937');
+  for (let i = 0; i < 24; i++) {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.75 }));
+    const ang = (i / 24) * Math.PI * 2;
+    sp.userData = { ang, speed: 0.65 + (i % 5) * 0.14, phase: i / 24 };
+    scene.add(sp); sprayParticles.push(sp);
+  }
+
+  // Benches
+  const woodMat = regMat(new THREE.MeshStandardMaterial({ color: '#7c4d2e', roughness: 0.76 }), '#7c4d2e');
+  const ironMat = regMat(new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.38, metalness: 0.78 }), '#1f2937');
   [
     { x: -6.2, z: -2.2, ry: Math.PI / 2 },
     { x: 6.2, z: -2.2, ry: -Math.PI / 2 },
@@ -1290,14 +1355,14 @@ function bootGame() {
     scene.add(b); benchSeats.push(cfg);
   });
 
-  // 6 Street Lamps
+  // Street Lamps
   [[-9.2, -9.2], [9.2, -9.2], [-10.2, 0], [10.2, 0], [-8.8, 8.8], [8.8, 8.8]].forEach(([x, z]) => {
     const lg = new THREE.Group(); lg.position.set(x, 0, z);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.7, 8), ironMat); base.position.y = 0.35; base.castShadow = true; lg.add(base);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.1, 8), ironMat); pole.position.y = 2.6; pole.castShadow = true; lg.add(pole);
     const gm = new THREE.MeshStandardMaterial({ color: '#fff4d4', emissive: '#ffb84d', emissiveIntensity: 1.5, roughness: 0.2 });
     const globe = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), gm); globe.position.y = 4.82; lg.add(globe); lampGlobes.push(gm);
-    const pt = new THREE.PointLight('#ffca7a', 5.5, 16, 1.6); pt.position.set(x, 4.8, z); scene.add(pt); lampLights.push(pt);
+    const pt = new THREE.PointLight('#ffca7a', 5.8, 16, 1.6); pt.position.set(x, 4.8, z); scene.add(pt); lampLights.push(pt);
     scene.add(lg);
   });
 
@@ -1322,7 +1387,7 @@ function bootGame() {
   });
 
   // Cafe tables & umbrellas
-  const umbMat = regMat(new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.8 }), '#b45309');
+  const umbMat = regMat(new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.78 }), '#b45309');
   [[-11.8, -6.2], [-11.8, 3.6], [11.8, -6.2], [11.8, 3.6]].forEach(([x, z]) => {
     const cg = new THREE.Group(); cg.position.set(x, 0, z);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 8), ironMat); pole.position.y = 1.2; cg.add(pole);
@@ -1331,13 +1396,16 @@ function bootGame() {
     scene.add(cg);
   });
 
-  // Buildings (North, West, East — South kept completely open)
+  // Buildings + Architectural Trim
   const roofMat = regMat(new THREE.MeshStandardMaterial({ color: '#8f3f2f', roughness: 0.82 }), '#8f3f2f');
-  const winMat = new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#ffcf7d', emissiveIntensity: 0.35, roughness: 0.25 });
+  const trimMat = regMat(new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: 0.55 }), '#efe9dc');
+  const winMat = new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#ffcf7d', emissiveIntensity: 0.42, roughness: 0.18, metalness: 0.35 });
   const addBldg = (x, z, w, h, d, hex, seed) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), regMat(new THREE.MeshStandardMaterial({ map: makeStuccoTex(hex, seed), roughness: 0.84 }), hex));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), regMat(new THREE.MeshStandardMaterial({ map: makeStuccoTex(hex, seed), roughness: 0.82 }), hex));
     b.position.set(x, h / 2, z); b.castShadow = true; b.receiveShadow = true; scene.add(b);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.65, d + 0.6), roofMat); roof.position.set(x, h + 0.3, z); roof.castShadow = true; scene.add(roof);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.45, 0.34, d + 0.45), trimMat);
+    cornice.position.set(x, h - 0.1, z); scene.add(cornice);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.65, 0.65, d + 0.65), roofMat); roof.position.set(x, h + 0.38, z); roof.castShadow = true; scene.add(roof);
   };
   addBldg(-11, -21, 13, 12, 9, '#d6c3a5', 11);
   addBldg(2, -22, 12, 14.5, 9, '#c9977b', 19);
@@ -1349,27 +1417,26 @@ function bootGame() {
 
   for (let i = -3; i <= 3; i++) {
     for (let fl = 0; fl < 3; fl++) {
-      const wm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), winMat);
-      wm.position.set(i * 4.2, 3.0 + fl * 3.1, -16.45);
-      scene.add(wm);
+      const wx = i * 4.2, wy = 3.0 + fl * 3.1;
+      const wm = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.55), winMat);
+      wm.position.set(wx, wy, -16.45); scene.add(wm);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.14, 0.24), trimMat);
+      sill.position.set(wx, wy - 0.82, -16.38); scene.add(sill);
     }
   }
 
-  // Floating atmospheric dust particles
+  // Atmospheric Dust
   const dustGeo = new THREE.BufferGeometry();
-  const dPos = new Float32Array(90 * 3);
-  for (let i = 0; i < 90; i++) {
-    dPos[i * 3] = (Math.random() - 0.5) * 32;
+  const dPos = new Float32Array(120 * 3);
+  for (let i = 0; i < 120; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 34;
     dPos[i * 3 + 1] = 1 + Math.random() * 14;
-    dPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    dPos[i * 3 + 2] = (Math.random() - 0.5) * 32;
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#fde68a', size: 0.09, transparent: true, opacity: 0.38 }));
+  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#fde68a', size: 0.1, transparent: true, opacity: 0.42 }));
   scene.add(dustPts);
 
-  /* =====================================================================
-     CHARACTER BUILDER (SOLID PRIMITIVES, ZERO LATHE/SKINNEDMESH/NEG SCALE)
-     ===================================================================== */
   const COATS = [
     { name: 'Kırmızı Kaban', color: '#b91c1c', style: 'coat' },
     { name: 'Lacivert Ceket', color: '#1d4ed8', style: 'jacket' },
@@ -1501,9 +1568,6 @@ function bootGame() {
     return { root, hips, headGroup, leftLeg, rightLeg, leftArm, rightArm };
   }
 
-  /* =====================================================================
-     CROWD (9 WALKING, 5 STANDING, 5 SEATED = 19 TOTAL)
-     ===================================================================== */
   const WALK_LOOPS = [
     [[-5.2, -5.2], [5.2, -5.2], [5.2, 4.8], [-5.2, 4.8]],
     [[8.0, -7.2], [8.0, 7.2], [-8.0, 7.2], [-8.0, -7.2]],
@@ -1619,7 +1683,6 @@ function bootGame() {
     npcs.length = 0;
     const used = new Set();
 
-    // 9 Walking
     for (let i = 0; i < 9; i++) {
       const traits = createUniqueTraits(used);
       const id = npcs.length;
@@ -1630,7 +1693,6 @@ function bootGame() {
       scene.add(rig.root);
       npcs.push({ id, traits, rig, mode: 'walk', statusLabel: 'Yürüyor', path, wpIdx: (idx + 1) % path.length, speed: 1.05 + Math.random() * 0.45, phase: Math.random() * 6.28, alive: true, fallProgress: 0, panic: false, panicDir: new THREE.Vector3() });
     }
-    // 5 Standing
     for (let i = 0; i < 5; i++) {
       const traits = createUniqueTraits(used);
       const id = npcs.length;
@@ -1640,7 +1702,6 @@ function bootGame() {
       scene.add(rig.root);
       npcs.push({ id, traits, rig, mode: 'stand', statusLabel: 'Ayakta', phase: Math.random() * 6.28, alive: true, fallProgress: 0, panic: false, panicDir: new THREE.Vector3() });
     }
-    // 5 Seated
     [
       { bench: benchSeats[0], off: -0.55 }, { bench: benchSeats[0], off: 0.55 },
       { bench: benchSeats[1], off: 0 }, { bench: benchSeats[2], off: 0 }, { bench: benchSeats[3], off: 0.35 }
@@ -1675,24 +1736,27 @@ function bootGame() {
     ov.classList.remove('night', 'thermal');
 
     if (mode === 'sunset') {
-      scene.background.set('#2c3352'); scene.fog.color.set('#373a58'); scene.fog.density = 0.010;
-      sunLight.color.set('#ffd199'); sunLight.intensity = 2.2;
-      hemiLight.color.set('#a5b4fc'); hemiLight.groundColor.set('#4338ca'); hemiLight.intensity = 0.88;
-      lampLights.forEach((l) => l.intensity = 5.5); lampGlobes.forEach((m) => m.emissiveIntensity = 1.4);
+      scene.environmentIntensity = 0.45;
+      scene.background.set('#2c3352'); scene.fog.color.set('#373a58'); scene.fog.density = 0.0095;
+      sunLight.color.set('#ffd199'); sunLight.intensity = 2.35; rimLight.intensity = 0.65;
+      hemiLight.color.set('#a5b4fc'); hemiLight.groundColor.set('#4338ca'); hemiLight.intensity = 0.95;
+      lampLights.forEach((l) => l.intensity = 5.8); lampGlobes.forEach((m) => m.emissiveIntensity = 1.45);
       envMaterials.forEach((m) => { m.color.copy(m.userData.baseColor); m.emissive.copy(m.userData.baseEmissive); m.emissiveIntensity = m.userData.baseEmissiveInt; });
       npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.copy(o.userData.origColor); o.material.emissive.copy(o.userData.origEmissive); o.material.emissiveIntensity = o.userData.origEmissiveInt; } }));
     } else if (mode === 'night') {
       ov.classList.add('night');
-      scene.background.set('#0b1224'); scene.fog.color.set('#0e172a'); scene.fog.density = 0.014;
-      sunLight.color.set('#8db4f5'); sunLight.intensity = 0.7;
-      hemiLight.color.set('#1e3a8a'); hemiLight.groundColor.set('#0f172a'); hemiLight.intensity = 0.6;
+      scene.environmentIntensity = 0.22;
+      scene.background.set('#0b1224'); scene.fog.color.set('#0e172a'); scene.fog.density = 0.0135;
+      sunLight.color.set('#8db4f5'); sunLight.intensity = 0.72; rimLight.intensity = 0.4;
+      hemiLight.color.set('#1e3a8a'); hemiLight.groundColor.set('#0f172a'); hemiLight.intensity = 0.62;
       lampLights.forEach((l) => l.intensity = 15); lampGlobes.forEach((m) => m.emissiveIntensity = 2.6);
       envMaterials.forEach((m) => { m.color.copy(m.userData.baseColor).multiplyScalar(0.76); m.emissive.set('#000000'); m.emissiveIntensity = 0; });
       npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.copy(o.userData.origColor); o.material.emissive.set('#064e3b'); o.material.emissiveIntensity = 0.14; } }));
     } else {
       ov.classList.add('thermal');
+      scene.environmentIntensity = 0.12;
       scene.background.set('#0b1b2b'); scene.fog.color.set('#0e2436'); scene.fog.density = 0.012;
-      sunLight.color.set('#93c5fd'); sunLight.intensity = 0.45;
+      sunLight.color.set('#93c5fd'); sunLight.intensity = 0.45; rimLight.intensity = 0.2;
       hemiLight.color.set('#0284c7'); hemiLight.groundColor.set('#082f49'); hemiLight.intensity = 0.4;
       lampLights.forEach((l) => l.intensity = 2.5); lampGlobes.forEach((m) => m.emissiveIntensity = 1.8);
       envMaterials.forEach((m) => { m.color.set('#1e3a5f'); m.emissive.set('#082f49'); m.emissiveIntensity = 0.25; });
@@ -1710,13 +1774,16 @@ function bootGame() {
 
   function spawnTracer(from, to) {
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, to]), new THREE.LineBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.95 }));
-    line.userData.life = 0.22; scene.add(line); tracers.push(line);
+    line.userData.life = 0.24; scene.add(line); tracers.push(line);
   }
   function spawnDustPuff(pos) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.72 }));
-    m.position.copy(pos); m.userData.life = 0.35; scene.add(m); dustPuffs.push(m);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.75 }));
+    m.position.copy(pos); m.userData.life = 0.36; scene.add(m); dustPuffs.push(m);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.22, 20), new THREE.MeshBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+    ring.position.copy(pos); ring.lookAt(camera.position); ring.userData.life = 0.26; scene.add(ring); impactRings.push(ring);
   }
   function triggerHaptic(s = 0.85, dur = 160) {
+    try { if (navigator.vibrate) navigator.vibrate(45); } catch (_) {}
     try {
       for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) {
         if (gp && gp.vibrationActuator) gp.vibrationActuator.playEffect('dual-rumble', { duration: dur, strongMagnitude: s, weakMagnitude: s * 0.6 }).catch(() => {});
@@ -1725,10 +1792,12 @@ function bootGame() {
   }
 
   function updateScopeUI() {
-    document.getElementById('scope-overlay').classList.toggle('hidden', !(STATE.isScoped && STATE.phase === 'playing'));
+    const active = STATE.isScoped && STATE.phase === 'playing';
+    document.getElementById('scope-overlay').classList.toggle('hidden', !active);
     document.getElementById('hip-crosshair').classList.toggle('hidden', STATE.isScoped || STATE.phase !== 'playing');
     document.getElementById('scope-zoom-val').textContent = `${ZOOM_LEVELS[STATE.zoomIdx]}x`;
     document.getElementById('hud-zoom').textContent = `${ZOOM_LEVELS[STATE.zoomIdx]}x`;
+    document.getElementById('touch-scope-btn').classList.toggle('active', STATE.isScoped);
   }
 
   toggleScopeFn = function () {
@@ -1749,7 +1818,7 @@ function bootGame() {
 
   function showResult(win, hitType, dist, elapsed, pts) {
     STATE.phase = win ? 'win' : 'fail';
-    STATE.isScoped = false; updateScopeUI();
+    STATE.isScoped = false; syncBodyMode(); updateScopeUI();
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
     document.getElementById('result-title').textContent = win ? 'Hedef Etkisiz' : 'Sivil Vuruldu';
     document.getElementById('result-title').style.color = win ? '#10b981' : '#f43f5e';
@@ -1770,7 +1839,7 @@ function bootGame() {
     AudioSys.init(); AudioSys.shot(); triggerHaptic(0.9, 170);
 
     const flash = document.getElementById('muzzle-flash');
-    flash.style.opacity = '1'; setTimeout(() => flash.style.opacity = '0', 70);
+    flash.style.opacity = '1'; setTimeout(() => flash.style.opacity = '0', 75);
     STATE.recoilPitch += 0.04; STATE.recoilYaw += (Math.random() - 0.5) * 0.015;
 
     raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -1814,6 +1883,7 @@ function bootGame() {
     if (advance) { STATE.mission++; spawnCrowdFn(); }
     STATE.phase = 'playing'; STATE.missionStartTime = performance.now();
     STATE.isScoped = false; STATE.zoomIdx = 0; STATE.yaw = 0; STATE.pitch = -0.50; STATE.stamina = 100;
+    syncBodyMode();
     document.getElementById('hud-mission').textContent = STATE.mission;
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('result-modal').classList.add('hidden');
@@ -1821,7 +1891,6 @@ function bootGame() {
     updateScopeUI(); requestLockSafe();
   };
 
-  // Optional local-only Blender .glb/.gltf loader (./vendor first, CDN fallback)
   document.getElementById('glb-input').addEventListener('change', async (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -1866,7 +1935,6 @@ function bootGame() {
     document.getElementById('glb-status').textContent = 'Özel model kaldırıldı.';
   });
 
-  // Wire UI Events
   document.getElementById('start-btn').addEventListener('click', () => startMissionFn(false));
   document.getElementById('start-settings-btn').addEventListener('click', openSettings);
   document.getElementById('hud-settings-btn').addEventListener('click', openSettings);
@@ -1901,7 +1969,50 @@ function bootGame() {
   document.getElementById('opt-gfx').addEventListener('change', (e) => applyGraphicsFn(e.target.value));
   document.getElementById('opt-optic').addEventListener('change', (e) => applyOpticFn(e.target.value));
 
-  // Pointer Lock Fallback Controls
+  // Mobile Touch Buttons
+  document.getElementById('touch-scope-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleScopeFn(); });
+  document.getElementById('touch-zoom-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); cycleZoomFn(1); });
+  document.getElementById('touch-optic-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); cycleOpticFn(); });
+  document.getElementById('touch-hint-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); STATE.compassUntil = performance.now() + 3000; });
+  const slowBtn = document.getElementById('touch-slow-btn');
+  slowBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); STATE.slowMo = true; slowBtn.classList.add('active'); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => slowBtn.addEventListener(ev, () => { STATE.slowMo = false; slowBtn.classList.remove('active'); }));
+  document.getElementById('touch-fire-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); fireShotFn(); });
+
+  // Touch Aim Drag on Canvas
+  canvas.addEventListener('touchstart', (e) => {
+    if (STATE.phase !== 'playing' || STATE.ageOpen || STATE.settingsOpen || STATE.legalOpen) return;
+    if (STATE.activeTouchId !== null) return;
+    const t = e.changedTouches[0];
+    STATE.activeTouchId = t.identifier;
+    STATE.lastMouseX = t.clientX;
+    STATE.lastMouseY = t.clientY;
+    STATE.touchDragDist = 0;
+  }, { passive: true });
+  canvas.addEventListener('touchmove', (e) => {
+    if (STATE.phase !== 'playing' || STATE.activeTouchId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier === STATE.activeTouchId) {
+        const dx = t.clientX - STATE.lastMouseX;
+        const dy = t.clientY - STATE.lastMouseY;
+        STATE.touchDragDist += Math.hypot(dx, dy);
+        STATE.lastMouseX = t.clientX; STATE.lastMouseY = t.clientY;
+        const zoomScale = STATE.isScoped ? (SETTINGS.scopeMult * (4 / ZOOM_LEVELS[STATE.zoomIdx])) : 1.0;
+        const factor = zoomScale * SETTINGS.mouseSens * 0.0046;
+        STATE.yaw -= dx * factor; STATE.pitch -= dy * factor; clampAim();
+        break;
+      }
+    }
+  }, { passive: true });
+  const endTouch = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === STATE.activeTouchId) { STATE.activeTouchId = null; break; }
+    }
+  };
+  canvas.addEventListener('touchend', endTouch, { passive: true });
+  canvas.addEventListener('touchcancel', endTouch, { passive: true });
+
+  // Pointer Lock & Mouse Controls
   document.addEventListener('pointerlockchange', () => {
     STATE.pointerLocked = document.pointerLockElement === canvas;
     document.getElementById('lock-text').textContent = STATE.pointerLocked ? 'Fare Kilidi' : 'Serbest Fare';
@@ -1988,7 +2099,6 @@ function bootGame() {
     STATE.prevGpButtons = gp.buttons.map((b) => Boolean(b.pressed));
   }
 
-  // Initialize World & Start Animation Loop
   applyGraphicsFn(SETTINGS.gfx);
   spawnCrowdFn();
 
@@ -2009,7 +2119,15 @@ function bootGame() {
     dustPts.rotation.y += rawDt * 0.015;
     waterRings.forEach((r) => {
       r.userData.phase = (r.userData.phase + rawDt * 0.45) % 1;
-      const s = 0.8 + r.userData.phase * 4.8; r.scale.set(s, s, 1); r.material.opacity = (1 - r.userData.phase) * 0.42;
+      const s = 0.8 + r.userData.phase * 4.8; r.scale.set(s, s, 1); r.material.opacity = (1 - r.userData.phase) * 0.45;
+    });
+    sprayParticles.forEach((sp) => {
+      const u = sp.userData;
+      u.phase = (u.phase + rawDt * u.speed) % 1;
+      const arc = Math.sin(u.phase * Math.PI);
+      const r = 0.25 + u.phase * 1.45;
+      sp.position.set(Math.cos(u.ang) * r, 2.05 + arc * 0.95 - u.phase * 0.55, Math.sin(u.ang) * r);
+      sp.material.opacity = (1 - u.phase) * 0.72;
     });
 
     npcs.forEach((n) => {
@@ -2044,12 +2162,16 @@ function bootGame() {
     });
 
     for (let i = tracers.length - 1; i >= 0; i--) {
-      const tr = tracers[i]; tr.userData.life -= rawDt; tr.material.opacity = Math.max(0, tr.userData.life / 0.22);
+      const tr = tracers[i]; tr.userData.life -= rawDt; tr.material.opacity = Math.max(0, tr.userData.life / 0.24);
       if (tr.userData.life <= 0) { scene.remove(tr); tr.geometry.dispose(); tr.material.dispose(); tracers.splice(i, 1); }
     }
     for (let i = dustPuffs.length - 1; i >= 0; i--) {
-      const p = dustPuffs[i]; p.userData.life -= rawDt; p.scale.addScalar(rawDt * 3.5); p.material.opacity = Math.max(0, p.userData.life / 0.35);
+      const p = dustPuffs[i]; p.userData.life -= rawDt; p.scale.addScalar(rawDt * 3.8); p.material.opacity = Math.max(0, p.userData.life / 0.36);
       if (p.userData.life <= 0) { scene.remove(p); p.geometry.dispose(); p.material.dispose(); dustPuffs.splice(i, 1); }
+    }
+    for (let i = impactRings.length - 1; i >= 0; i--) {
+      const rg = impactRings[i]; rg.userData.life -= rawDt; rg.scale.addScalar(rawDt * 12); rg.material.opacity = Math.max(0, rg.userData.life / 0.26);
+      if (rg.userData.life <= 0) { scene.remove(rg); rg.geometry.dispose(); rg.material.dispose(); impactRings.splice(i, 1); }
     }
 
     const tFov = STATE.isScoped && STATE.phase === 'playing' ? (SETTINGS.fov / ZOOM_LEVELS[STATE.zoomIdx]) : SETTINGS.fov;
@@ -2079,7 +2201,6 @@ function bootGame() {
   requestAnimationFrame(animate);
 }
 
-/* Global Keyboard Listener (works both before and after Three.js loads) */
 window.addEventListener('keydown', (e) => {
   STATE.keys[e.code] = true;
   if (STATE.legalOpen) { if (e.code === 'Escape') closeLegal(); return; }
@@ -2101,9 +2222,9 @@ window.addEventListener('keydown', (e) => {
   }
   if (STATE.phase !== 'playing') return;
   if (e.code === 'KeyE' || e.code === 'KeyQ') toggleScopeFn();
-  else if (e.code === 'Digit1') { STATE.zoomIdx = 0; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '4x'; document.getElementById('hud-zoom').textContent = '4x'; }
-  else if (e.code === 'Digit2') { STATE.zoomIdx = 1; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '8x'; document.getElementById('hud-zoom').textContent = '8x'; }
-  else if (e.code === 'Digit3') { STATE.zoomIdx = 2; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '12x'; document.getElementById('hud-zoom').textContent = '12x'; }
+  else if (e.code === 'Digit1') { STATE.zoomIdx = 0; AudioSys.click(760, 0.03); updateScopeUI(); }
+  else if (e.code === 'Digit2') { STATE.zoomIdx = 1; AudioSys.click(760, 0.03); updateScopeUI(); }
+  else if (e.code === 'Digit3') { STATE.zoomIdx = 2; AudioSys.click(760, 0.03); updateScopeUI(); }
   else if (e.code === 'KeyZ') cycleZoomFn(1);
   else if (e.code === 'KeyR') startMissionFn(true);
   else if (e.code === 'KeyN') cycleOpticFn();
@@ -2112,7 +2233,6 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { STATE.keys[e.code] = false; });
 
-/* Startup check: zero network request until consent is given */
 if (safeGet(AGE_SKIP_KEY) === '1') {
   handleAgeAccepted();
 } else {
