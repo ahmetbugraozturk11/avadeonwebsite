@@ -1,1285 +1,2123 @@
 <!DOCTYPE html>
+<!--
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+avadeonsnipergame — avadeonyazilim.com.tr için kişisel / kurgusal 3D demo.
+Kullanılan açık kaynak kütüphane: three.js 0.170.0 (r170) ve GLTFLoader eklentisi (MIT Lisansı).
+-->
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AVADEON YAZILIM</title>
-    <!-- SITE LOGOSU / FAVICON -->
-    <link rel="icon" type="image/png" href="newlogo.png">
-    
-    <!-- FONTS: Cinzel (Rolex Serif Style) & Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            /* ROLEX ICONIC COLOR PALETTE */
-            --rolex-black: #060807;
-            --rolex-dark-green: #002b19;
-            --rolex-green: #006039;
-            --rolex-gold: #d4af37;
-            --rolex-gold-dark: #b89320;
-            --rolex-gold-light: #f7e6a1;
-            
-            /* WHITE & MODERN GREY PALETTE */
-            --bg-white: #fcfbf9;
-            --bg-pure-white: #ffffff;
-            --bg-soft-grey: #f4f5f7;
-            --card-white: #ffffff;
-            --text-dark: #121814;
-            --text-muted: #526058;
-            --border-light: rgba(212, 175, 55, 0.3);
-            --border-grey: #e2e8f0;
-            
-            --gold-gradient: linear-gradient(135deg, #f7e6a1 0%, #d4af37 50%, #8c6d10 100%);
-            --green-gradient: linear-gradient(135deg, #006039 0%, #002b19 100%);
-            --grey-gradient: linear-gradient(135deg, #ffffff 0%, #f4f5f7 100%);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--rolex-black);
-            color: #ffffff;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
-            position: relative;
-        }
-
-        /* ------------------------------------
-            SADE & BEYAZ/ALTIN MODERN SOL MENÜ
-        ------------------------------------ */
-        .sidebar-trigger-zone {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 30px;
-            height: 100vh;
-            z-index: 9998;
-        }
-
-        .left-menu-tab {
-            position: fixed;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 6px;
-            height: 80px;
-            background: var(--rolex-gold);
-            border-radius: 0 4px 4px 0;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
-            z-index: 9999;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .sidebar-trigger-zone:hover ~ .left-menu-tab,
-        .left-menu-tab:hover {
-            width: 10px;
-            box-shadow: 0 0 25px rgba(212, 175, 55, 0.8);
-        }
-
-        .left-sidebar {
-            position: fixed;
-            left: -300px;
-            top: 0;
-            width: 280px;
-            height: 100vh;
-            background: #ffffff;
-            border-right: 1px solid var(--border-grey);
-            box-shadow: 10px 0 40px rgba(0, 0, 0, 0.08);
-            transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            padding: 60px 30px;
-        }
-
-        .sidebar-trigger-zone:hover ~ .left-sidebar,
-        .left-menu-tab:hover ~ .left-sidebar,
-        .left-sidebar:hover {
-            left: 0;
-        }
-
-        .sidebar-header {
-            font-family: 'Cinzel', serif;
-            font-size: 1.1rem;
-            color: var(--text-dark);
-            letter-spacing: 4px;
-            margin-bottom: 40px;
-            text-transform: uppercase;
-            border-bottom: 2px solid var(--rolex-gold);
-            padding-bottom: 12px;
-            font-weight: 700;
-        }
-
-        .sidebar-links {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .sidebar-link {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            text-decoration: none;
-            letter-spacing: 2px;
-            padding: 14px 18px;
-            border-radius: 6px;
-            background: var(--bg-soft-grey);
-            border: 1px solid #e2e8f0;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .sidebar-link::after {
-            content: '→';
-            color: var(--rolex-gold);
-            font-size: 1.1rem;
-            transition: transform 0.3s ease;
-        }
-
-        .sidebar-link:hover {
-            background: #ffffff;
-            border-color: var(--rolex-gold);
-            color: var(--rolex-gold-dark);
-            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
-            transform: translateX(5px);
-        }
-
-        .sidebar-link:hover::after {
-            transform: translateX(4px);
-        }
-
-        /* ------------------------------------
-            GÖRÜNÜM KONTROLÜ (SPA SWITCHER)
-        ------------------------------------ */
-        .view-section {
-            display: none;
-        }
-        .view-section.active-view {
-            display: block;
-        }
-
-        /* ------------------------------------
-            1. HERO SECTION
-        ------------------------------------ */
-        .hero {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: radial-gradient(circle at center, #003822 0%, #060807 70%);
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            padding: 0 20px;
-            overflow: hidden;
-        }
-
-        .glow-orb-hero {
-            position: absolute;
-            width: 650px;
-            height: 650px;
-            background: rgba(0, 96, 57, 0.4);
-            filter: blur(140px);
-            border-radius: 50%;
-            pointer-events: none;
-            animation: pulseOrb 10s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulseOrb {
-            0% { transform: scale(0.9) translate(-20px, -20px); opacity: 0.5; }
-            100% { transform: scale(1.2) translate(20px, 20px); opacity: 0.9; }
-        }
-
-        .hero-logo {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--rolex-gold);
-            margin-bottom: 25px;
-            opacity: 0;
-            animation: dropDownCrown 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards, pulseCrown 4s ease-in-out infinite alternate 2.5s;
-            box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
-        }
-
-        .hero-title {
-            font-family: 'Cinzel', serif;
-            font-size: 4.8rem;
-            font-weight: 700;
-            letter-spacing: 18px;
-            text-transform: uppercase;
-            background: linear-gradient(135deg, #ffffff 0%, #f7e6a1 30%, #d4af37 70%, #aa820a 100%);
-            background-size: 200% auto;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            opacity: 0;
-            transform: translateY(-50px);
-            animation: dropDown 2.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards, shineTitle 8s linear infinite alternate 2.8s;
-            filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.3));
-        }
-
-        .hero-subtitle {
-            font-size: 1.1rem;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            color: #d2deda;
-            margin-top: 20px;
-            opacity: 0;
-            animation: dropDown 2.5s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
-            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-        }
-
-        /* HERO AŞAĞI OK İŞARETİ */
-        .scroll-down-arrow {
-            position: absolute;
-            bottom: 35px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-            text-decoration: none;
-            opacity: 0.8;
-            transition: opacity 0.3s ease;
-            animation: bounceArrow 2s infinite;
-        }
-
-        .scroll-down-arrow:hover {
-            opacity: 1;
-        }
-
-        .scroll-down-arrow svg {
-            width: 28px;
-            height: 28px;
-            stroke: var(--rolex-gold);
-            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
-        }
-
-        @keyframes bounceArrow {
-            0%, 20%, 50%, 80%, 100% {
-                transform: translateX(-50%) translateY(0);
-            }
-            40% {
-                transform: translateX(-50%) translateY(10px);
-            }
-            60% {
-                transform: translateX(-50%) translateY(5px);
-            }
-        }
-
-        @keyframes dropDownCrown {
-            0% { opacity: 0; transform: translateY(-70px) scale(0.8); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes dropDown {
-            0% { opacity: 0; transform: translateY(-60px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes pulseCrown {
-            0% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); transform: scale(1); }
-            100% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.9); transform: scale(1.06); }
-        }
-
-        @keyframes shineTitle {
-            0% { background-position: 0% center; }
-            100% { background-position: 200% center; }
-        }
-
-        /* ------------------------------------
-            2. BEYAZ LÜKS İÇERİK BÖLÜMLERİ
-        ------------------------------------ */
-        .white-wrapper {
-            background-color: var(--bg-white);
-            color: var(--text-dark);
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 -40px 80px rgba(0, 0, 0, 0.6);
-            border-top: 4px solid var(--rolex-gold);
-        }
-
-        section.white-section {
-            padding: 130px 10%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-bottom: 1px solid rgba(0, 96, 57, 0.08);
-            position: relative;
-        }
-
-        .section-title {
-            font-family: 'Cinzel', serif;
-            font-size: 2.6rem;
-            font-weight: 700;
-            letter-spacing: 7px;
-            margin-bottom: 70px;
-            text-transform: uppercase;
-            color: var(--rolex-dark-green);
-            text-align: center;
-            position: relative;
-        }
-
-        .section-title::after {
-            content: '';
-            display: block;
-            width: 80px;
-            height: 3px;
-            background: var(--gold-gradient);
-            margin: 22px auto 0;
-            border-radius: 2px;
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
-        }
-
-        /* BİZ KİMİZ */
-        .about-content {
-            max-width: 920px;
-            text-align: center;
-            font-size: 1.28rem;
-            line-height: 2.1;
-            color: var(--text-dark);
-            font-weight: 400;
-            background: var(--card-white);
-            padding: 60px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            box-shadow: 0 25px 50px rgba(0, 60, 30, 0.06);
-            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .about-content::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%; width: 100%; height: 4px;
-            background: linear-gradient(90deg, transparent, var(--rolex-gold), transparent);
-            animation: goldFlow 6s infinite linear;
-        }
-
-        .about-content:hover {
-            transform: translateY(-8px) scale(1.01);
-            box-shadow: 0 35px 65px rgba(0, 96, 57, 0.15);
-            border-color: var(--rolex-gold);
-        }
-
-        /* KURUMSAL YAPISI */
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 35px;
-            width: 100%;
-            max-width: 1250px;
-        }
-
-        .card {
-            background-color: var(--card-white);
-            border: 1px solid var(--border-light);
-            padding: 50px 38px;
-            border-radius: 8px;
-            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.03);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 3px;
-            background: var(--green-gradient);
-            opacity: 0.8;
-            border-radius: 8px 8px 0 0;
-            transition: all 0.8s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-12px);
-            border-color: var(--rolex-gold);
-            box-shadow: 0 30px 60px rgba(0, 96, 57, 0.16);
-        }
-
-        .card:hover::before {
-            background: var(--gold-gradient);
-            height: 4px;
-        }
-
-        .card h3 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.35rem;
-            letter-spacing: 2px;
-            margin-bottom: 22px;
-            text-transform: uppercase;
-            color: var(--rolex-green);
-            transition: color 0.5s ease;
-        }
-
-        .card:hover h3 {
-            color: var(--rolex-dark-green);
-        }
-
-        .card p {
-            color: var(--text-muted);
-            font-size: 1rem;
-            line-height: 1.8;
-            font-weight: 400;
-        }
-
-        /* EKİBİMİZ */
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 32px;
-            width: 100%;
-            max-width: 1250px;
-            justify-content: center;
-        }
-
-        .team-card {
-            background-color: var(--card-white);
-            border: 1px solid var(--border-light);
-            padding: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            gap: 22px;
-            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
-        }
-
-        .team-card:hover {
-            transform: translateY(-8px);
-            border-color: var(--rolex-green);
-            box-shadow: 0 22px 40px rgba(0, 96, 57, 0.14);
-        }
-
-        .avatar {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            background-color: var(--rolex-dark-green);
-            border: 2px solid var(--rolex-gold);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--rolex-gold-light);
-            font-size: 0.75rem;
-            letter-spacing: 1px;
-            object-fit: cover;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
-            transition: transform 0.6s ease;
-        }
-
-        .team-card:hover .avatar {
-            transform: scale(1.08) rotate(3deg);
-        }
-
-        .team-info h4 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.15rem;
-            color: var(--text-dark);
-            margin-bottom: 6px;
-            letter-spacing: 1px;
-        }
-
-        .team-info span {
-            display: inline-block;
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--rolex-dark-green);
-            background: rgba(0, 96, 57, 0.08);
-            padding: 4px 12px;
-            border-radius: 3px;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            border: 1px solid rgba(0, 96, 57, 0.2);
-        }
-
-        .team-info p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            font-weight: 400;
-            line-height: 1.5;
-        }
-
-        /* YÖNETİM */
-        .leaders-wrapper {
-            display: flex;
-            gap: 40px;
-            justify-content: center;
-            width: 100%;
-            max-width: 950px;
-            flex-wrap: wrap;
-        }
-
-        .leader-card {
-            background-color: var(--card-white);
-            border: 1px solid var(--border-light);
-            padding: 55px 40px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            flex: 1;
-            min-width: 310px;
-            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.04);
-            overflow: hidden;
-        }
-
-        .leader-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: var(--gold-gradient);
-            border-radius: 8px 8px 0 0;
-        }
-
-        .leader-card:hover {
-            transform: translateY(-12px);
-            border-color: var(--rolex-gold);
-            box-shadow: 0 30px 55px rgba(212, 175, 55, 0.25);
-        }
-
-        .leader-link {
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: inherit;
-            cursor: pointer;
-        }
-
-        .leader-avatar {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            background-color: var(--rolex-dark-green);
-            border: 3px solid var(--rolex-gold);
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--rolex-gold-light);
-            object-fit: cover;
-            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
-            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .leader-link:hover .leader-avatar {
-            transform: scale(1.08);
-            box-shadow: 0 15px 30px rgba(212, 175, 55, 0.4);
-        }
-
-        .leader-card h3 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.45rem;
-            color: var(--text-dark);
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-            transition: color 0.4s ease;
-        }
-
-        .leader-link:hover h3 {
-            color: var(--rolex-green);
-        }
-
-        .leader-card .title {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--rolex-dark-green);
-            background: rgba(212, 175, 55, 0.15);
-            padding: 6px 18px;
-            border-radius: 3px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 22px;
-            border: 1px solid rgba(212, 175, 55, 0.4);
-        }
-
-        .leader-card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.7;
-            font-weight: 400;
-        }
-
-        /* ------------------------------------
-            ETAPMYS ÖZEL BEYAZ & ALTIN & GRİ TEMALI SAYFA
-        ------------------------------------ */
-        .etapmys-container {
-            min-height: 100vh;
-            background-color: var(--bg-pure-white);
-            color: var(--text-dark);
-            padding: 80px 8% 120px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        /* VİDEO EN ÜSTTE ALANI */
-        .video-box-top {
-            width: 100%;
-            max-width: 1000px;
-            background: #ffffff;
-            border: 1px solid var(--border-grey);
-            border-top: 4px solid var(--rolex-gold);
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
-            margin-top: 20px;
-            margin-bottom: 60px;
-            position: relative;
-            transition: all 0.5s ease;
-        }
-
-        .video-box-top:hover {
-            box-shadow: 0 30px 60px rgba(212, 175, 55, 0.18);
-            border-color: var(--rolex-gold);
-        }
-
-        .video-box-top video {
-            width: 100%;
-            border-radius: 8px;
-            display: block;
-            outline: none;
-            background: #f8fafc;
-        }
-
-        /* AÇIKLAMA METNİ VİDEONUN ALTINDA */
-        .etapmys-info-card {
-            background: var(--bg-soft-grey);
-            border: 1px solid var(--border-grey);
-            border-left: 4px solid var(--rolex-gold);
-            padding: 60px;
-            border-radius: 10px;
-            max-width: 1000px;
-            width: 100%;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
-            margin-bottom: 50px;
-        }
-
-        .etapmys-main-title {
-            font-family: 'Cinzel', serif;
-            font-size: 2.2rem;
-            font-weight: 800;
-            letter-spacing: 4px;
-            color: var(--text-dark);
-            margin-bottom: 40px;
-            text-transform: uppercase;
-            text-align: center;
-            position: relative;
-            padding-bottom: 20px;
-            border-bottom: 2px solid var(--border-light);
-        }
-
-        .etapmys-section-block {
-            margin-bottom: 35px;
-        }
-
-        .etapmys-section-block h3 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.2rem;
-            color: var(--rolex-dark-green);
-            margin-bottom: 15px;
-            letter-spacing: 1px;
-            font-weight: 700;
-        }
-
-        .etapmys-section-block ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
-
-        .etapmys-section-block li {
-            position: relative;
-            padding-left: 22px;
-            margin-bottom: 10px;
-            color: var(--text-muted);
-            font-size: 0.98rem;
-            line-height: 1.6;
-        }
-
-        .etapmys-section-block li::before {
-            content: '▪';
-            position: absolute;
-            left: 0;
-            color: var(--rolex-gold);
-            font-size: 0.9rem;
-        }
-
-        /* SATIN ALMA VE DETAYLAR KARTI */
-        .purchase-box {
-            background: #ffffff;
-            border: 1px solid var(--border-grey);
-            border-top: 4px solid var(--rolex-gold);
-            border-radius: 10px;
-            padding: 40px;
-            margin-top: 40px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
-        }
-
-        .purchase-box h3 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.5rem;
-            color: var(--text-dark);
-            margin-bottom: 20px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .purchase-box p {
-            color: var(--text-muted);
-            font-size: 1rem;
-            line-height: 1.8;
-            margin-bottom: 12px;
-        }
-
-        .purchase-box a {
-            color: var(--rolex-dark-green);
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .purchase-box a:hover {
-            color: var(--rolex-gold-dark);
-            text-decoration: underline;
-        }
-
-        .bank-details {
-            background: var(--bg-soft-grey);
-            padding: 20px;
-            border-radius: 6px;
-            border: 1px solid var(--border-grey);
-            margin: 15px 0;
-            font-family: monospace;
-            font-size: 0.95rem;
-            color: var(--text-dark);
-        }
-
-        /* BUTON KISMI */
-        .back-btn {
-            font-family: 'Cinzel', serif;
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 2px solid var(--rolex-gold);
-            padding: 16px 45px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.4s ease;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
-        }
-
-        .back-btn:hover {
-            background: var(--gold-gradient);
-            color: var(--rolex-black);
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.35);
-        }
-
-        /* ------------------------------------
-            3. FOOTER
-        ------------------------------------ */
-        .footer {
-            background-color: var(--rolex-black);
-            color: #c2ceca;
-            padding: 90px 10% 60px;
-            text-align: center;
-            border-top: 1px solid rgba(212, 175, 55, 0.25);
-            position: relative;
-            z-index: 2;
-        }
-
-        .footer h3 {
-            font-family: 'Cinzel', serif;
-            font-size: 1.6rem;
-            color: var(--rolex-gold);
-            letter-spacing: 5px;
-            margin-bottom: 25px;
-            text-transform: uppercase;
-            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-        }
-
-        .footer-contact {
-            margin-bottom: 30px;
-            font-size: 1.05rem;
-            display: flex;
-            justify-content: center;
-            gap: 35px;
-            flex-wrap: wrap;
-        }
-
-        .footer-contact a {
-            color: var(--rolex-gold-light);
-            text-decoration: none;
-            transition: color 0.3s ease;
-            letter-spacing: 1px;
-        }
-
-        .footer-contact a:hover {
-            color: #ffffff;
-            text-decoration: underline;
-        }
-
-        .footer-copy {
-            font-size: 0.85rem;
-            color: #7a8a83;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        /* ------------------------------------
-            ANİMASYON SINIFLARI
-        ------------------------------------ */
-        .reveal-up {
-            opacity: 0;
-            transform: translateY(80px);
-            transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal-up.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .reveal-left {
-            opacity: 0;
-            transform: translateX(-120px);
-            transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal-left.active {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .reveal-right {
-            opacity: 0;
-            transform: translateX(120px);
-            transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1), transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal-right.active {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        @keyframes goldFlow {
-            0% { left: -100%; }
-            100% { left: 200%; }
-        }
-
-        @media (max-width: 900px) {
-            .grid-3 {
-                grid-template-columns: 1fr;
-            }
-            .hero-title {
-                font-size: 2.6rem;
-                letter-spacing: 8px;
-            }
-            section.white-section {
-                padding: 90px 6%;
-            }
-            .etapmys-info-card {
-                padding: 30px 20px;
-            }
-            .etapmys-main-title {
-                font-size: 1.8rem;
-            }
-            .footer-contact {
-                flex-direction: column;
-                gap: 15px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>avadeonsnipergame | 3D Keskin Nişancı</title>
+
+  <!--
+    %100 Çevrimdışı / Sıfır CDN Barındırma Notu (avadeonyazilim.com.tr):
+    Aşağıdaki importmap içindeki "three" adresini:
+      "three": "./vendor/three.module.min.js"
+    olarak değiştirip three.module.min.js ve GLTFLoader.js dosyalarını
+    ./vendor/ klasörüne koyarsanız oyun hiç harici istek yapmadan çalışır.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --glass: rgba(10, 15, 25, 0.74);
+      --glass-strong: rgba(8, 12, 22, 0.90);
+      --border: rgba(148, 163, 184, 0.22);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #050811; color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    .hidden { display: none !important; }
+
+    #game-canvas {
+      display: block; width: 100%; height: 100%;
+      cursor: crosshair; touch-action: none;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 12px;
+      padding: 11px 18px; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
+      cursor: pointer; transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      color: #061018;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.30);
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-amber {
+      color: #111827;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.30);
+    }
+    .btn-secondary {
+      color: #e2e8f0; background: rgba(30, 41, 59, 0.82); border-color: rgba(148,163,184,0.28);
+    }
+    .btn-secondary:hover { border-color: rgba(56,189,248,0.55); background: rgba(51,65,85,0.88); }
+    .btn-danger {
+      color: #fecdd3; background: rgba(136,19,55,0.48); border-color: rgba(244,63,94,0.45);
+    }
+    .btn-danger:hover { background: rgba(159,18,57,0.68); }
+    .link-btn {
+      background: none; border: none; padding: 0; color: #7dd3fc;
+      font-size: 11.5px; font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .link-btn:hover { color: #bae6fd; }
+
+    /* Error Overlay */
+    #error-overlay {
+      position: fixed; inset: 0; z-index: 250; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(3, 6, 14, 0.96);
+    }
+    #error-card {
+      width: min(600px, 95vw); border-radius: 20px; padding: 24px;
+      border: 1px solid rgba(244,63,94,0.55); background: #0b1120;
+    }
+    #error-msg {
+      margin: 12px 0 16px; padding: 12px; border-radius: 12px;
+      background: #020617; border: 1px solid rgba(148,163,184,0.22);
+      color: #fde68a; font-size: 12px; max-height: 180px; overflow: auto;
+      white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(2, 6, 16, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    #age-modal { z-index: 100; background: rgba(2, 6, 16, 0.94); }
+    #legal-modal { z-index: 140; }
+    #settings-modal { z-index: 110; }
+    #start-screen { z-index: 70; }
+    #result-modal { z-index: 80; }
+    #photo-zoom-modal { z-index: 130; }
+
+    .age-card {
+      width: min(560px, 96vw); max-height: 92vh; overflow-y: auto;
+      border-radius: 22px; padding: 24px; border-color: rgba(245,158,11,0.45);
+    }
+    .age-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .age-badge {
+      min-width: 52px; height: 52px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      box-shadow: 0 8px 20px rgba(220,38,38,0.35);
+    }
+    .age-list {
+      margin: 12px 0 14px; padding: 14px 16px 14px 28px; border-radius: 14px;
+      background: rgba(2,6,23,0.62); border: 1px solid rgba(148,163,184,0.18);
+      color: #cbd5e1; font-size: 12.5px; line-height: 1.55;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .age-list strong { color: #f8fafc; }
+    .age-check {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: #e2e8f0; margin-bottom: 16px; cursor: pointer;
+    }
+    .age-check input { width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .modal-footer {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.16);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 11px; color: var(--muted);
+    }
+
+    /* Loading overlay */
+    #loading-overlay {
+      position: fixed; inset: 0; z-index: 95;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(5, 8, 17, 0.92);
+    }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 999px;
+      border: 4px solid rgba(56,189,248,0.2); border-top-color: var(--cyan);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Start screen */
+    .start-card {
+      width: min(760px, 96vw); max-height: 92vh; overflow-y: auto;
+      border-radius: 24px; padding: 24px; border-color: rgba(56,189,248,0.34);
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand-row h1 { margin: 0; font-size: clamp(22px, 3.8vw, 32px); font-weight: 900; letter-spacing: 0.02em; }
+    .brand-row h1 span { color: var(--cyan); }
+    .pill-tag {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      color: #e0f2fe; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4);
+    }
+    .start-grid { display: grid; grid-template-columns: 215px 1fr; gap: 18px; margin-top: 14px; align-items: start; }
+    @media (max-width: 640px) { .start-grid { grid-template-columns: 1fr; } }
+    .brief-photo-box {
+      border-radius: 16px; padding: 10px; background: rgba(2,6,23,0.62);
+      border: 1px solid rgba(148,163,184,0.22); text-align: center;
+    }
+    .brief-photo-box img {
+      width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 11px; background: #0f172a; display: block;
+    }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; }
+    @media (max-width: 480px) { .ctrl-grid { grid-template-columns: 1fr; } }
+    .ctrl-item {
+      padding: 9px 11px; border-radius: 11px; font-size: 12px; color: #cbd5e1;
+      background: rgba(2,6,23,0.52); border: 1px solid rgba(148,163,184,0.16);
+    }
+    .ctrl-item strong { color: #7dd3fc; }
+
+    /* Legal & Settings Cards */
+    .legal-card, .settings-card {
+      width: min(650px, 96vw); max-height: 90vh; overflow-y: auto;
+      border-radius: 22px; padding: 22px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-head h2 { margin: 0; font-size: 19px; }
+    .license-pre {
+      margin: 10px 0; padding: 12px; max-height: 220px; overflow-y: auto;
+      border-radius: 12px; background: rgba(2,6,23,0.82); border: 1px solid rgba(148,163,184,0.22);
+      color: #e2e8f0; font-size: 11px; line-height: 1.48;
+      white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+    }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 560px) { .settings-grid { grid-template-columns: 1fr; } }
+    .setting-row {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(2,6,23,0.52); border: 1px solid rgba(148,163,184,0.16); font-size: 12px;
+    }
+    .setting-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; color: #e2e8f0; }
+    .setting-label span.val { color: var(--amber); font-weight: 800; }
+    .setting-row input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .setting-row select {
+      width: 100%; padding: 7px 10px; border-radius: 9px; cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.28); background: #0f172a; color: #f1f5f9; font-size: 12.5px;
+    }
+    .settings-section {
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(2,6,23,0.48); border: 1px solid rgba(56,189,248,0.22);
+      font-size: 12px; color: #cbd5e1;
+    }
+    .settings-section h3 { margin: 0 0 6px; font-size: 13px; color: #7dd3fc; }
+    .file-label {
+      display: inline-block; margin-top: 8px; padding: 7px 12px; border-radius: 10px;
+      background: rgba(30,41,59,0.9); border: 1px solid rgba(148,163,184,0.3);
+      color: #f1f5f9; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .file-label input { display: none; }
+
+    /* HUD */
+    #hud {
+      position: fixed; inset: 0; z-index: 30; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+
+    #target-card {
+      pointer-events: auto; width: 196px; border-radius: 18px; padding: 10px;
+      border-color: rgba(56,189,248,0.34);
+    }
+    @media (max-width: 640px) { #target-card { width: 152px; padding: 8px; } }
+    .target-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 10.5px; font-weight: 800; color: var(--cyan); letter-spacing: 0.05em;
+    }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+    .tab-btn {
+      border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; padding: 4px 6px;
+      font-size: 10.5px; font-weight: 700; color: #cbd5e1; background: rgba(15,23,42,0.75); cursor: pointer;
+    }
+    .tab-btn.active { color: #061018; background: var(--cyan); border-color: var(--cyan); }
+    #target-photo-wrap {
+      border-radius: 11px; overflow: hidden; background: #1e293b;
+      border: 1px solid rgba(148,163,184,0.24); cursor: zoom-in;
+    }
+    #target-photo { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+    #target-photo.fullbody { aspect-ratio: 2/3; }
+    .trait-chips { margin-top: 7px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; }
+    .trait-chip {
+      display: flex; justify-content: space-between; gap: 6px; padding: 3px 7px;
+      border-radius: 7px; background: rgba(2,6,23,0.52); border: 1px solid rgba(148,163,184,0.14);
+    }
+    .trait-chip span:first-child { color: var(--muted); }
+
+    .stats-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; font-size: 12px; flex-wrap: wrap; }
+    .stats-bar strong { color: #7dd3fc; }
+
+    .top-right-col { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+    .top-right-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .status-pill {
+      pointer-events: auto; padding: 7px 11px; border-radius: 11px;
+      font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: #e2e8f0;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #64748b; }
+    .dot.on { background: var(--emerald); box-shadow: 0 0 10px rgba(16,185,129,0.85); }
+    .dot.warn { background: var(--amber); }
+
+    #hud-settings-btn { pointer-events: auto; padding: 8px 13px; border-radius: 12px; font-size: 12px; }
+    #hud-legal-btn {
+      pointer-events: auto; cursor: pointer; padding: 7px 10px; border-radius: 10px;
+      font-size: 10.5px; font-weight: 700; color: #cbd5e1;
+      background: rgba(10,15,25,0.78); border: 1px solid rgba(148,163,184,0.24);
+    }
+    #hud-legal-btn:hover { border-color: rgba(56,189,248,0.55); color: #fff; }
+    .keys-strip { display: flex; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-radius: 12px; font-size: 11px; color: #cbd5e1; }
+    .keys-strip strong { color: #fde68a; }
+
+    /* Focus stamina bar */
+    #stamina-wrap {
+      width: 140px; height: 6px; border-radius: 999px; overflow: hidden;
+      background: rgba(15,23,42,0.85); border: 1px solid rgba(148,163,184,0.25);
+    }
+    #stamina-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.08s linear; }
+
+    /* Hip Crosshair & Hit marker */
+    #hip-crosshair {
+      position: fixed; left: 50%; top: 50%; width: 22px; height: 22px;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 20; opacity: 0.78;
+    }
+    #hip-crosshair::before, #hip-crosshair::after {
+      content: ''; position: absolute; background: rgba(248,250,252,0.9); box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    }
+    #hip-crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
+    #hip-crosshair::after { top: 10px; left: 0; width: 22px; height: 2px; }
+
+    #hit-marker {
+      position: fixed; left: 50%; top: 50%; width: 32px; height: 32px;
+      transform: translate(-50%, -50%) scale(0.8); pointer-events: none; z-index: 29; opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    #hit-marker.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+
+    /* Scope Overlay */
+    #scope-overlay { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+    #scope-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(0,0,0,0) 0%, rgba(0,0,0,0) 31%,
+        rgba(0,0,0,0.92) 39%, rgba(0,0,0,0.99) 52%, #000 100%);
+    }
+    #scope-overlay.night #scope-tint {
+      position: absolute; inset: 0; background: rgba(16,185,129,0.14);
+      box-shadow: inset 0 0 120px rgba(6,78,59,0.72);
+    }
+    #scope-overlay.night::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
+      opacity: 0.55;
+    }
+    #scope-overlay.thermal #scope-tint {
+      position: absolute; inset: 0; background: rgba(14,116,144,0.08);
+      box-shadow: inset 0 0 90px rgba(8,47,73,0.62);
+    }
+    #scope-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #scope-readout {
+      position: fixed; left: 50%; top: calc(50% + 148px); transform: translateX(-50%);
+      display: flex; gap: 14px; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: #e2e8f0;
+      background: rgba(2,6,23,0.75); border: 1px solid rgba(148,163,184,0.28);
+    }
+    #scope-readout strong { color: var(--amber); }
+
+    #compass-hint {
+      position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%);
+      z-index: 35; pointer-events: none; padding: 7px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; color: #fef3c7;
+      border: 1px solid rgba(245,158,11,0.55); background: rgba(15,23,42,0.88);
+    }
+
+    #muzzle-flash {
+      position: fixed; inset: 0; pointer-events: none; z-index: 28;
+      background: radial-gradient(circle at 50% 50%, rgba(254,243,199,0.52), transparent 55%);
+      opacity: 0; transition: opacity 0.08s ease;
+    }
+
+    /* Result Modal */
+    .result-card { width: min(500px, 95vw); border-radius: 22px; padding: 24px; text-align: center; }
+    .result-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0 20px; }
+    .result-stat {
+      padding: 10px; border-radius: 12px; background: rgba(2,6,23,0.56);
+      border: 1px solid rgba(148,163,184,0.18); font-size: 12px; color: var(--muted);
+    }
+    .result-stat strong { display: block; margin-top: 4px; font-size: 17px; color: #f8fafc; }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 160; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; color: #f8fafc;
+      background: rgba(15,23,42,0.94); border: 1px solid rgba(56,189,248,0.45);
+      pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+  </style>
 </head>
 <body>
+  <!-- Clean Error Overlay (genuine WebGL/Three.js initialization failures only) -->
+  <div id="error-overlay" role="alert">
+    <div id="error-card">
+      <h2 style="margin:0 0 8px;color:#fb7185;">Oyun Başlatılamadı</h2>
+      <p style="margin:0;color:#cbd5e1;font-size:13px;line-height:1.5;">
+        WebGL veya Three.js motoru başlatılırken beklenmeyen bir hata oluştu. Lütfen internet bağlantınızı ve tarayıcı WebGL ayarlarınızı kontrol edin.
+      </p>
+      <pre id="error-msg" class="mono"></pre>
+      <button type="button" class="btn btn-primary" onclick="location.reload()">Sayfayı Yeniden Yükle</button>
+    </div>
+  </div>
 
-    <!-- SOL KENAR SADE BEYAZ MENÜ TETİKLEYİCİLERİ VE MENÜ -->
-    <div class="sidebar-trigger-zone"></div>
-    <div class="left-menu-tab"></div>
-    <nav class="left-sidebar">
-        <div class="sidebar-header">Menü</div>
-        <div class="sidebar-links">
-            <button class="sidebar-link" onclick="switchView('home')">Ana Sayfa</button>
-            <button class="sidebar-link" onclick="switchView('etapmys')">ETAPMYS</button>
+  <canvas id="game-canvas"></canvas>
+  <div id="hip-crosshair" class="hidden"></div>
+  <svg id="hit-marker" viewBox="0 0 40 40">
+    <line x1="6" y1="6" x2="14" y2="14" stroke="#f8fafc" stroke-width="3" />
+    <line x1="34" y1="6" x2="26" y2="14" stroke="#f8fafc" stroke-width="3" />
+    <line x1="6" y1="34" x2="14" y2="26" stroke="#f8fafc" stroke-width="3" />
+    <line x1="34" y1="34" x2="26" y2="26" stroke="#f8fafc" stroke-width="3" />
+  </svg>
+  <div id="muzzle-flash"></div>
+  <div id="toast"></div>
+
+  <!-- Scope Overlay -->
+  <div id="scope-overlay" class="hidden">
+    <div id="scope-tint"></div>
+    <div id="scope-vignette"></div>
+    <svg id="scope-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+      <circle cx="500" cy="500" r="345" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="2" />
+      <line x1="155" y1="500" x2="845" y2="500" stroke="rgba(15,23,42,0.85)" stroke-width="3" />
+      <line x1="500" y1="155" x2="500" y2="845" stroke="rgba(15,23,42,0.85)" stroke-width="3" />
+      <line x1="155" y1="500" x2="845" y2="500" stroke="rgba(248,250,252,0.75)" stroke-width="1.2" />
+      <line x1="500" y1="155" x2="500" y2="845" stroke="rgba(248,250,252,0.75)" stroke-width="1.2" />
+      <circle cx="420" cy="500" r="3.5" fill="#f8fafc" /><circle cx="460" cy="500" r="3" fill="#f8fafc" />
+      <circle cx="540" cy="500" r="3" fill="#f8fafc" /><circle cx="580" cy="500" r="3.5" fill="#f8fafc" />
+      <circle cx="500" cy="420" r="3.5" fill="#f8fafc" /><circle cx="500" cy="460" r="3" fill="#f8fafc" />
+      <circle cx="500" cy="540" r="3" fill="#f8fafc" /><circle cx="500" cy="580" r="3.5" fill="#f8fafc" />
+      <circle cx="500" cy="500" r="3" fill="#ef4444" />
+    </svg>
+    <div id="scope-readout" class="mono">
+      <span>ZOOM: <strong id="scope-zoom-val">4x</strong></span>
+      <span>MESAFE: <strong id="scope-dist-val">-- m</strong></span>
+      <span>OPTİK: <strong id="scope-optic-val">Gün Batımı</strong></span>
+    </div>
+  </div>
+
+  <div id="compass-hint" class="hidden mono"></div>
+
+  <!-- Loading Overlay (only shown briefly after age confirmation while loading Three.js) -->
+  <div id="loading-overlay" class="hidden">
+    <div class="spinner"></div>
+    <div id="loading-text" style="font-size:13.5px;color:#e2e8f0;font-weight:700;">3D motor yükleniyor...</div>
+  </div>
+
+  <!-- Blocking 18+ Age Warning & Privacy Notice Modal -->
+  <div id="age-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="age-title">
+    <div id="age-prompt-view" class="age-card glass">
+      <div class="age-head">
+        <div class="age-badge mono">18+</div>
+        <div>
+          <h2 id="age-title" style="margin:0;font-size:20px;">avadeonsnipergame — İçerik, Yaş ve Gizlilik Uyarısı</h2>
+          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">avadeonyazilim.com.tr · Kişisel / Kurgusal Demo</div>
         </div>
-    </nav>
+      </div>
 
-    <!-- ANA SAYFA GÖRÜNÜMÜ -->
-    <div id="home-view" class="view-section active-view">
-        <!-- 1. GİRİŞ ANİMASYONU -->
-        <section class="hero">
-            <div class="glow-orb-hero"></div>
-            <img src="yenilogo.png" alt="Avadeon Yazılım Logo" class="hero-logo">
-            <h1 class="hero-title">Avadeon Yazılım</h1>
-            <p class="hero-subtitle">Genç &amp; Dinamik</p>
+      <ul class="age-list">
+        <li><strong>Kurgusal Demo:</strong> Bu oyun yalnızca arkadaşlarla paylaşmak amacıyla hazırlanmış ticari olmayan, eğitimsel/kişisel bir çalışmadır. Tüm karakterler, kıyafetler ve meydan tamamen kurgusaldır.</li>
+        <li><strong>18+ Yaş Uyarısı:</strong> Stilize keskin nişancı/ateş etme teması içerir. Bu onay yalnızca beyana dayalı bir uyarı bildirimidir; resmî bir kimlik veya yaş doğrulaması değildir.</li>
+        <li><strong>Gizlilik ve localStorage:</strong> Hiçbir kişisel veri sunucuya gönderilmez; reklam, analiz veya takip çerezi kullanılmaz. Yalnızca onay tercihiniz ve oyun ayarlarınız tarayıcınızda (<span class="mono">avadeonsnipergame_*</span> anahtarlarıyla) saklanır.</li>
+        <li><strong>Harici CDN Bilgilendirmesi:</strong> Three.js motoru önce yerel <span class="mono">./vendor/</span> klasöründe aranır. Bulunamazsa <span class="mono">cdn.jsdelivr.net</span> üzerinden indirilir ve bu teknik istek sırasında IP adresiniz CDN sunucusuna iletilir.</li>
+      </ul>
 
-            <!-- AŞAĞI İŞARET EDEN KÜÇÜK OK -->
-            <a href="#about-section" class="scroll-down-arrow" aria-label="Aşağı Kaydır">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
-                </svg>
-            </a>
-        </section>
+      <label class="age-check">
+        <input id="age-skip-checkbox" type="checkbox" />
+        <span>Bu cihazda bir daha gösterme (localStorage)</span>
+      </label>
 
-        <!-- BEYAZ BÖLÜMLERİN KAPLAYICISI -->
-        <div class="white-wrapper">
-            <!-- 2. BİZ KİMİZ -->
-            <section id="about-section" class="white-section">
-                <h2 class="section-title reveal-up">Biz Kimiz</h2>
-                <div class="about-content reveal-up">
-                    Avadeon Yazılım; temelleri Kahramanmaraş Onikişubat Ticaret ve Sanayi Odası okulunda atılmış, yazılıma meraklı ve dinamik genç bir ekiptir. Lise yıllarında başlayan bu birlikteliğimizi bugün de yeni projeler üreterek, kendimizi sürekli geliştirerek ve faydalı yazılımlar ortaya koyarak sürdürüyoruz.
-                </div>
-            </section>
+      <div class="modal-actions">
+        <button id="age-accept-btn" class="btn btn-primary" type="button">18+ Onayla ve Devam Et</button>
+        <button id="age-decline-btn" class="btn btn-danger" type="button">Vazgeç</button>
+      </div>
 
-            <!-- 3. KURUMSAL YAPI -->
-            <section class="white-section">
-                <h2 class="section-title reveal-up">Kurumsal Yapı</h2>
-                <div class="grid-3">
-                    <div class="card reveal-left">
-                        <h3>Misyonumuz</h3>
-                        <p>Yerli ve milli yazılım çözümleri üreterek vatanımıza, milletimize ve ülkemizin dijital geleceğine katkı sağlamak; genç ve dinamik ekibimizle faydalı projelere imza atmak.</p>
-                    </div>
-                    <div class="card reveal-up">
-                        <h3>Vizyonumuz</h3>
-                        <p>Teknolojiyi önce kendi insanımızın ve kurumlarımızın hizmetine sunmak; dürüst, güvenilir ve sürdürülebilir yazılımlarla ülkemizin teknolojik bağımsızlığına ufak da olsa bir tuğla koyabilmek.</p>
-                    </div>
-                    <div class="card reveal-right">
-                        <h3>Projelerimiz</h3>
-                        <p>    ETAPMYS</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. EKİBİMİZ -->
-            <section class="white-section">
-                <h2 class="section-title reveal-up">Ekibimiz</h2>
-                <div class="team-grid">
-                    <div class="team-card reveal-left">
-                        <div class="avatar">FOTO</div>
-                        <div class="team-info">
-                            <h4>Adnan Mete DAŞÇI</h4>
-                            <span>Donanım Ekibi</span>
-                            <p>Proje entegrasyonu ve kalite kontrol süreçlerini yürütmektedir.</p>
-                        </div>
-                    </div>
-                    <div class="team-card reveal-right">
-                        <div class="avatar">FOTO</div>
-                        <div class="team-info">
-                            <h4>Onur TAŞ</h4>
-                            <span>Yazılım Ekibi</span>
-                            <p>Arayüz ve kullanıcı deneyimi geliştirme süreçlerini yönetmektedir.</p>
-                        </div>
-                    </div>
-                    <div class="team-card reveal-left">
-                        <div class="avatar">FOTO</div>
-                        <div class="team-info">
-                            <h4>Mehmet Emin DOĞAN</h4>
-                            <span>Editör</span>
-                            <p>Tanıtım reklam videolarımızın montajları ile ilgilenmektedir.</p>
-                        </div>
-                    </div>
-                    <div class="team-card reveal-right">
-                        <div class="avatar">FOTO</div>
-                        <div class="team-info">
-                            <h4>Veysel Efe ALKILINÇ</h4>
-                            <span>Güvenlik Elemanı</span>
-                            <p>Güvenlik protokolleri ve sistem performans testlerini yapmaktadır.</p>
-                        </div>
-                    </div>
-                    <div class="team-card reveal-up">
-                        <div class="avatar">FOTO</div>
-                        <div class="team-info">
-                            <h4>Duran Enes DAŞCI</h4>
-                            <span>Teknik Destek</span>
-                            <p>Fiziksel sunucularımız ve ekipmanlarımızın tamirini üstlenmektedir.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 5. YÖNETİM -->
-            <section class="white-section">
-                <h2 class="section-title reveal-up">Yönetim</h2>
-                <div class="leaders-wrapper">
-                    <div class="leader-card reveal-left">
-                        <a href="https://nuritiras.com.tr" target="_blank" class="leader-link">
-                            <img src="nurihoca.jpg" alt="Nuri TIRAŞ" class="leader-avatar">
-                            <h3>Nuri TIRAŞ</h3>
-                        </a>
-                        <div class="title">Kurucu</div>
-                        <p>Avadeon Yazılım'ın temelini atan, stratejik büyüme ve teknolojik vizyona yön veren kurucumuz.</p>
-                    </div>
-                    <div class="leader-card reveal-right">
-                        <div class="leader-avatar">FOTO</div>
-                        <h3>Ahmet Buğra ÖZTÜRK</h3>
-                        <div class="title">Başkan</div>
-                        <p>Operasyonları, genel yönetim stratejilerini ve projelerin hedeflere ulaşmasını idare eden başkanımız.</p>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- 6. FOOTER -->
-        <footer class="footer reveal-up">
-            <h3>Avadeon Yazılım</h3>
-            <div class="footer-contact">
-                <span>E-posta: <a href="mailto:ahmetbugraozturk11@gmail.com">ahmetbugraozturk11@gmail.com</a></span>
-                <span>Telefon: <a href="tel:05521726416">0552 172 64 16</a></span>
-            </div>
-            <p class="footer-copy">&copy; 2026 Avadeon Yazılım. Tüm hakları saklıdır.</p>
-        </footer>
+      <div class="modal-footer">
+        <span>Three.js 0.170.0 (MIT)</span>
+        <button id="age-legal-btn" class="link-btn" type="button">Açık Kaynak Lisansları &amp; Gizlilik</button>
+      </div>
     </div>
 
-    <!-- ETAPMYS BEYAZ & MODEREN GRİ/ALTIN TEMALI SAYFA -->
-    <div id="etapmys-view" class="view-section">
-        <div class="etapmys-container">
+    <div id="age-declined-view" class="age-card glass hidden" style="text-align:center;">
+      <div class="age-badge mono" style="margin:0 auto 12px;">18+</div>
+      <h2 style="margin:0 0 8px;font-size:21px;">Oyun Başlatılmadı</h2>
+      <p style="margin:0 0 18px;color:#cbd5e1;font-size:13.5px;line-height:1.5;">
+        İçerik, yaş ve gizlilik uyarısı onaylanmadığı için hiçbir harici kütüphane yüklenmedi ve ses motoru başlatılmadı. Bu sekmeyi kapatabilir veya geri dönebilirsiniz.
+      </p>
+      <button id="age-return-btn" class="btn btn-secondary" type="button">Uyarıya Dön</button>
+    </div>
+  </div>
 
-            <!-- 1. EN ÜSTTE VİDEO ALANI (kapak2 RESMİ DÂHİL) -->
-            <div class="video-box-top">
-                <video controls poster="kapak2.png">
-                    <source src="etapmysvideo.mp4" type="video/mp4">
-                    Tarayıcınız video etiketini desteklemiyor. Lütfen videoyu <strong>etapmysvideo.mp4</strong>, kapağı da <strong>kapak2.png</strong> adıyla ekleyin.
-                </video>
-            </div>
+  <!-- Legal & Privacy Modal -->
+  <div id="legal-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="legal-card glass">
+      <div class="card-head">
+        <h2>Açık Kaynak Lisansları &amp; Gizlilik</h2>
+        <button id="legal-close-x" class="btn btn-secondary" type="button" style="padding:6px 12px;">✕</button>
+      </div>
+      <p style="margin:0 0 8px;font-size:12.5px;color:#cbd5e1;line-height:1.5;">
+        <strong>avadeonsnipergame</strong>, <span class="mono">avadeonyazilim.com.tr</span> için hazırlanmış ticari olmayan, reklamsız, hesapsız ve kurgusal bir kişisel 3D demodur. Sunucuya kişisel veri gönderilmez; yalnızca tercih ve ayarlar tarayıcıdaki <span class="mono">localStorage</span> alanında (<span class="mono">avadeonsnipergame_*</span>) saklanır.
+      </p>
+      <p style="margin:0 0 6px;font-size:12.5px;color:#7dd3fc;font-weight:700;">
+        Three.js 0.170.0 (r170) ve GLTFLoader eklentisi — MIT Lisansı
+      </p>
+      <pre class="license-pre mono">The MIT License
 
-            <!-- 2. ALT KISIMDA AÇIKLAMA VE İŞLEMLER KARTI -->
-            <div class="etapmys-info-card">
-                <h1 class="etapmys-main-title">ETAP MYS PROGRAMI İLE YAPILABİLECEK İŞLEMLER</h1>
+Copyright © 2010-2024 three.js authors
 
-                <div class="etapmys-section-block">
-                    <h3>1. Merkezi Ağ Yönetimi ve Cihaz Takibi</h3>
-                    <ul>
-                        <li>Tüm akıllı tahta ve laboratuvar bilgisayarlarının tek merkezden izlenmesi sağlanır.</li>
-                        <li>Ağ taraması ile cihazlar otomatik olarak tespit edilerek manuel arama ihtiyacı ortadan kaldırılır.</li>
-                        <li>Cihazların açık/kapalı durumları anlık olarak görüntülenir ve hızlı müdahale imkânı sunulur.</li>
-                        <li>Toplu seçim araçları sayesinde çok sayıda cihaz üzerinde tek işlemle yönetim yapılır.</li>
-                        <li>Cihaz isimlendirme işlemleri merkezi olarak gerçekleştirilerek ağ düzeni standartlaştırılır.</li>
-                    </ul>
-                </div>
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-                <div class="etapmys-section-block">
-                    <h3>2. Güç Yönetimi ve Uzaktan Kontrol</h3>
-                    <ul>
-                        <li>Tüm cihazlar merkezi olarak kapatılabilir ve yeniden başlatılabilir.</li>
-                        <li>Sistem güncellemeleri uzaktan ve toplu şekilde gerçekleştirilebilir.</li>
-                        <li>Wake-on-LAN özelliği ile kapalı cihazlar fiziksel müdahale olmadan açılabilir.</li>
-                        <li>Oturum kilitleme işlemleri merkezi olarak uygulanarak sınıf kontrolü sağlanır.</li>
-                    </ul>
-                </div>
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
-                <div class="etapmys-section-block">
-                    <h3>3. Uzaktan Erişim ve Teknik Müdahale</h3>
-                    <ul>
-                        <li>VNC altyapısı ile cihazlara uzaktan bağlanılarak ekran kontrolü sağlanır.</li>
-                        <li>Teknik sorunlara yerinde müdahale gerekmeksizin anlık çözüm üretilebilir.</li>
-                        <li>Uzaktan erişim sırasında kullanıcı etkileşimi sınırlandırılarak güvenli kontrol sağlanır.</li>
-                        <li>VNC servisleri merkezi olarak yönetilerek ek yazılım ihtiyacı azaltılır.</li>
-                    </ul>
-                </div>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+      <p style="margin:0 0 14px;font-size:11.5px;color:#94a3b8;">
+        Özel Blender (.glb/.gltf) yükleyici kullanıldığında dosyalar yalnızca tarayıcınızda işlenir; hiçbir sunucuya yüklenmez. Lütfen yalnızca kullanım hakkına veya lisansına sahip olduğunuz 3D modelleri yükleyiniz.
+      </p>
+      <button id="legal-close-btn" class="btn btn-primary" type="button" style="width:100%;">Kapat</button>
+    </div>
+  </div>
 
-                <div class="etapmys-section-block">
-                    <h3>4. Dosya Yönetimi ve İçerik Dağıtımı</h3>
-                    <ul>
-                        <li>Ders materyalleri ve dosyalar tüm cihazlara eş zamanlı olarak gönderilebilir.</li>
-                        <li>USB bellek kullanımına ihtiyaç duyulmadan hızlı veri aktarımı sağlanır.</li>
-                        <li>Dosyalar hedef cihazlarda ilgili dizinlere otomatik olarak yerleştirilir.</li>
-                        <li>Toplu dağıtım sayesinde içerik paylaşımı standardize edilir.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>5. Ekran Yönetimi ve Sınıf Kontrolü</h3>
-                    <ul>
-                        <li>Cihazların masaüstü arka planları merkezi olarak değiştirilebilir.</li>
-                        <li>Ekran kilitleme işlemleri ile kullanıcı erişimi geçici olarak sınırlandırılabilir.</li>
-                        <li>Kilit açma işlemleri merkezi olarak gerçekleştirilerek kontrol sağlanır.</li>
-                        <li>Sınıf içi dikkat yönetimi ve disiplin artırılır.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>6. Anlık Mesajlaşma ve Duyuru Sistemi</h3>
-                    <ul>
-                        <li>Tüm cihazlara eş zamanlı duyuru gönderilebilir.</li>
-                        <li>Kullanıcılardan geri bildirim alınmasına imkân tanıyan mesajlaşma sistemi kullanılabilir.</li>
-                        <li>Gelen yanıtlar merkezi olarak toplanarak analiz edilebilir.</li>
-                        <li>Acil bilgilendirme süreçleri hızlı ve etkin şekilde yürütülür.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>7. Kullanıcı Yönetimi ve Profil Dağıtımı</h3>
-                    <ul>
-                        <li>Tüm kullanıcı hesapları merkezi olarak oluşturulabilir ve yönetilebilir.</li>
-                        <li>Şifre değiştirme işlemleri toplu şekilde gerçekleştirilebilir.</li>
-                        <li>Yeni kullanıcılar tüm cihazlara eş zamanlı olarak eklenebilir.</li>
-                        <li>Kullanıcı silsilme ve veri temizleme işlemleri merkezi olarak uygulanabilir.</li>
-                        <li>Kullanıcı profilleri diğer cihazlara kopyalanarak standart yapı oluşturulabilir.</li>
-                        <li>Sistem temizleme işlemleri ile cihaz performansı artırılabilir.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>8. PIN (OTP) Yönetimi ve Güvenli Giriş</h3>
-                    <ul>
-                        <li>PIN bilgileri merkezi olarak alınabilir ve diğer cihazlara dağıtılabilir.</li>
-                        <li>Güvenli giriş altyapısı tüm cihazlarda hızlı şekilde uygulanabilir.</li>
-                        <li>Mevcut kullanıcı verileri korunarak yeni kayıtlar sisteme entegre edilir.</li>
-                        <li>Yeni kullanıcıların sisteme adaptasyonu hızlandırılır.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>9. Toplu Yazılım Kurulumu</h3>
-                    <ul>
-                        <li>Yazılımlar tüm cihazlara tek işlemle kurulabilir.</li>
-                        <li>Farklı paket türleri (.deb, .AppImage, .run) desteklenir.</li>
-                        <li>Kurulum işlemleri arka planda gerçekleştirilerek ders akışı kesintiye uğratılmaz.</li>
-                        <li>Bağımlılık yönetimi otomatik yapılır ve hata riski azaltılır.</li>
-                        <li>Kurulum süreçleri log kayıtları ile izlenebilir.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>10. Toplu Yazılım Kaldırma</h3>
-                    <ul>
-                        <li>Gereksiz veya eski yazılımlar merkezi olarak kaldırılabilir.</li>
-                        <li>Depolama alanı ve sistem performansı iyileştirilir.</li>
-                        <li>Yazılım yönetimi standardize edilir.</li>
-                        <li>İşlem sonuçları log sistemi üzerinden takip edilebilir.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>11. Zamanlama ve Otomasyon</h3>
-                    <ul>
-                        <li>Cihazlar belirlenen saatlerde otomatik olarak kilitlenebilir.</li>
-                        <li>Okul çıkışında cihazların otomatik kapanması sağlanabilir.</li>
-                        <li>Haftalık zaman planları tek merkezden tüm cihazlara uygulanabilir.</li>
-                        <li>Sistem, yönetici müdahalesi olmadan otomatik çalışmaya devam eder.</li>
-                    </ul>
-                </div>
-
-                <div class="etapmys-section-block">
-                    <h3>12. Toplu Komut Çalıştırma</h3>
-                    <ul>
-                        <li>Tüm cihazlara aynı anda terminal komutları gönderilebilir.</li>
-                        <li>Sistem güncelleme ve bakım işlemleri merkezi olarak yapılabilir.</li>
-                        <li>Pardus’un kendi SSH bağlantısını kullanarak toplu işlem uygulanır.</li>
-                        <li>Komut çıktıları merkezi ekranda görüntülenerek hızlı analiz yapılır.</li>
-                    </ul>
-                </div>
-
-                <!-- SATIN ALMA VE İLETİŞİM BİLGİLERİ -->
-                <div class="purchase-box">
-                    <h3>Satın Alma</h3>
-                    <p><strong>Yıllık Lisans Ücreti:</strong> 4000+KDV</p>
-
-                    <p style="margin-top: 15px;"><strong>Hesap Bilgileri:</strong></p>
-                    <div class="bank-details">
-                        Kahramanmaraş/Onikişubat/Ticaret ve Sanayi Odası Mesleki ve Teknik Lisesi Döner Sermaye İşletmesi<br>
-                        TR0800 0100 1948 9606 8699 5002
-                    </div>
-
-                    <p><strong>İletişim İçin:</strong> <a href="mailto:ktsomtal@gmail.com">ktsomtal@gmail.com</a></p>
-
-                    <p style="margin-top: 15px;"><strong>Kurulum Dosyaları:</strong></p>
-                    <p>• Pardus : <a href="https://drive.google.com/file/d/1rMvy0R7LcTGZvBoaCkUvkrgBAF4dMUTd/view?usp=sharing" target="_blank">İndirmek İçin Tıklayın</a></p>
-                    <p>• Windows : <a href="https://drive.google.com/file/d/148MmzszVhKCFwZbP4HVI8xZKVe_BncmH/view" target="_blank">İndirmek İçin Tıklayın</a></p>
-
-                    <p style="margin-top: 15px;"><strong>Uygulama Kılavuzu:</strong> <a href="meb_iys_dosyalar/46/01/964621/dosyalar/2026_04/69f06d7a21940819341787_ETAPMYS.pdf" target="_blank">PDF Kılavuzunu Görüntüle</a></p>
-                    <p><strong>Uygulama Videoları:</strong> <a href="https://www.youtube.com/@bilisim46" target="_blank">YouTube Kanalı (@bilisim46)</a></p>
-                </div>
-            </div>
-
-            <!-- 3. ANA SAYFAYA DÖNÜŞ BUTONU -->
-            <button class="back-btn" onclick="switchView('home')">Ana Sayfaya Dön</button>
+  <!-- Start Screen -->
+  <div id="start-screen" class="modal-overlay hidden">
+    <div class="start-card glass">
+      <div class="brand-row">
+        <h1>avadeon<span>snipergame</span></h1>
+        <span id="start-engine-badge" class="pill-tag mono">Motor: Hazırlanıyor</span>
+      </div>
+      <p style="margin:6px 0 0;color:#cbd5e1;font-size:13.5px;">
+        Çatı ucundan Avrupa meydanını gözetle, hedef dosyasıyla birebir eşleşen tek kişiyi tespit et ve temiz bir atış yap.
+      </p>
+      <div class="start-grid">
+        <div class="brief-photo-box">
+          <img id="start-target-photo" alt="Aktif Hedef Tam Boy" />
+          <div id="start-target-label" style="margin-top:8px;font-size:11.5px;color:#7dd3fc;font-weight:700;">Hedef Hazırlanıyor...</div>
         </div>
+        <div>
+          <div class="ctrl-grid">
+            <div class="ctrl-item"><strong>Dürbün (Aç/Kapa):</strong> Sağ Tık / E / Q / L2</div>
+            <div class="ctrl-item"><strong>Ateş Et:</strong> Sol Tık / Space / R2</div>
+            <div class="ctrl-item"><strong>Zoom:</strong> Teker / 1-2-3 / Z / R1 / ▲</div>
+            <div class="ctrl-item"><strong>Slow-Mo Odak:</strong> Shift / L1 / L3</div>
+            <div class="ctrl-item"><strong>Optik / İpucu:</strong> N / □ · Tab / R3</div>
+            <div class="ctrl-item"><strong>Ayarlar / Yeni:</strong> G / Esc / R</div>
+          </div>
+          <div class="modal-actions" style="justify-content:flex-start;">
+            <button id="start-btn" class="btn btn-primary" type="button">Göreve Başla</button>
+            <button id="start-settings-btn" class="btn btn-secondary" type="button">⚙ Ayarlar</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span>avadeonyazilim.com.tr · Kurgusal Kişisel Demo</span>
+        <button id="start-legal-btn" class="link-btn" type="button">Lisanslar &amp; Gizlilik</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div id="target-card" class="glass">
+        <div class="target-head mono">
+          <span>HEDEF DOSYASI</span>
+          <span id="hud-target-id">#01</span>
+        </div>
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tab-portrait">Portre</button>
+          <button type="button" class="tab-btn" id="tab-full">Tam Boy</button>
+        </div>
+        <div id="target-photo-wrap" title="Büyütmek için tıkla">
+          <img id="target-photo" alt="Hedef Görseli" />
+        </div>
+        <div id="target-traits" class="trait-chips"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="stats-bar glass mono">
+          <span>GÖREV <strong id="hud-mission">1</strong></span>
+          <span>SKOR <strong id="hud-score">0</strong></span>
+          <span>SERİ <strong id="hud-streak">0</strong></span>
+          <span>ZOOM <strong id="hud-zoom">4x</strong></span>
+        </div>
+        <div id="stamina-wrap" title="Slow-Mo Odak Enerjisi"><div id="stamina-bar"></div></div>
+      </div>
+
+      <div class="top-right-col">
+        <div class="top-right-row">
+          <div id="gamepad-pill" class="status-pill glass mono">
+            <span id="gamepad-dot" class="dot"></span>
+            <span id="gamepad-text">Kol Yok (Fare/Klavye)</span>
+          </div>
+          <button id="hud-settings-btn" class="btn btn-secondary" type="button">⚙ Ayarlar</button>
+        </div>
+        <div class="top-right-row">
+          <div class="status-pill glass mono">Optik: <strong id="hud-optic" style="color:#7dd3fc;">Gün Batımı</strong></div>
+          <div class="status-pill glass mono"><span id="lock-dot" class="dot warn"></span><span id="lock-text">Serbest Fare</span></div>
+        </div>
+      </div>
     </div>
 
-    <!-- ANİMASYON VE SAYFA GEÇİŞ SCRIPTLERİ -->
-    <script>
-        // Sayfa / Görünüm Değiştirme Fonksiyonu
-        function switchView(viewName) {
-            const homeView = document.getElementById('home-view');
-            const etapmysView = document.getElementById('etapmys-view');
+    <div class="hud-bottom">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="hud-legal-btn" class="mono" type="button">Lisanslar &amp; Gizlilik</button>
+        <div class="keys-strip glass">
+          <span><strong>Sağ Tık/E/Q/L2:</strong> Dürbün</span>
+          <span><strong>Sol Tık/Space/R2:</strong> Ateş</span>
+          <span><strong>Teker/1-2-3/Z/R1:</strong> Zoom</span>
+          <span><strong>Shift/L1:</strong> Slow-Mo</span>
+          <span><strong>N/□:</strong> Optik</span>
+          <span><strong>Tab/R3:</strong> İpucu</span>
+          <span><strong>G/Esc:</strong> Ayarlar</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-            if (viewName === 'etapmys') {
-                homeView.classList.remove('active-view');
-                etapmysView.classList.add('active-view');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                etapmysView.classList.remove('active-view');
-                homeView.classList.add('active-view');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+  <!-- Enlarged Photo Preview Modal -->
+  <div id="photo-zoom-modal" class="modal-overlay hidden">
+    <div class="glass" style="padding:14px;border-radius:20px;max-width:90vw;text-align:center;">
+      <img id="photo-zoom-img" alt="Büyütülmüş Hedef" style="max-height:72vh;max-width:82vw;border-radius:14px;display:block;" />
+      <button id="photo-zoom-close" class="btn btn-secondary" type="button" style="margin-top:10px;width:100%;">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="settings-card glass">
+      <div class="card-head">
+        <h2>⚙ Ayarlar</h2>
+        <button id="settings-close-x" class="btn btn-secondary" type="button" style="padding:6px 12px;">✕</button>
+      </div>
+      <div class="settings-grid">
+        <div class="setting-row">
+          <div class="setting-label"><span>Fare Hassasiyeti</span><span class="val mono" id="val-mouse-sens">1.00</span></div>
+          <input id="opt-mouse-sens" type="range" min="0.2" max="3.0" step="0.05" value="1.0" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Dürbün Hassasiyet Çarpanı</span><span class="val mono" id="val-scope-mult">0.42</span></div>
+          <input id="opt-scope-mult" type="range" min="0.1" max="1.0" step="0.02" value="0.42" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>DualSense Analog Hassasiyeti</span><span class="val mono" id="val-gp-sens">1.20</span></div>
+          <input id="opt-gp-sens" type="range" min="0.2" max="3.0" step="0.05" value="1.2" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Ölü Bölge / Deadzone</span><span class="val mono" id="val-deadzone">0.12</span></div>
+          <input id="opt-deadzone" type="range" min="0.02" max="0.35" step="0.01" value="0.12" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Nefes Sallantısı</span><span class="val mono" id="val-sway">0%</span></div>
+          <input id="opt-sway" type="range" min="0" max="100" step="5" value="0" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Görüş Açısı / FOV</span><span class="val mono" id="val-fov">56°</span></div>
+          <input id="opt-fov" type="range" min="45" max="75" step="1" value="56" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Ses Seviyesi</span><span class="val mono" id="val-vol">70%</span></div>
+          <input id="opt-vol" type="range" min="0" max="100" step="5" value="70" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><span>Grafik Kalitesi</span></div>
+          <select id="opt-gfx">
+            <option value="low">Düşük</option>
+            <option value="medium">Orta</option>
+            <option value="high" selected>Yüksek</option>
+          </select>
+        </div>
+        <div class="setting-row" style="grid-column:1 / -1;">
+          <div class="setting-label"><span>Optik Mod</span></div>
+          <select id="opt-optic">
+            <option value="sunset">Gün Batımı</option>
+            <option value="night">Gece Görüşü (NVG)</option>
+            <option value="thermal">Termal FLIR</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>İsteğe Bağlı Yerel Blender (.glb / .gltf) Model Yükleyici</h3>
+        <div>Dosyalar yalnızca tarayıcınızda işlenir; hiçbir sunucuya yüklenmez. Yalnızca kullanım hakkına/lisansına sahip olduğunuz modelleri yükleyin.</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <label class="file-label" style="margin-top:0;">
+            .glb / .gltf Seç
+            <input id="glb-input" type="file" accept=".glb,.gltf" />
+          </label>
+          <button id="glb-remove-btn" class="btn btn-secondary hidden" type="button" style="padding:7px 12px;font-size:12px;">Özel Modeli Kaldır</button>
+        </div>
+        <div id="glb-status" style="margin-top:6px;color:#94a3b8;font-size:11px;">Henüz özel model yüklenmedi.</div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Gizlilik, Lisans ve Hakkında</h3>
+        <div id="settings-engine-info" class="mono" style="color:#fde68a;margin-bottom:6px;">Motor: Hazırlanıyor</div>
+        <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:10px;">
+          <strong>avadeonsnipergame</strong> — avadeonyazilim.com.tr üzerinde arkadaşlarla paylaşım amaçlı, ticari olmayan kurgusal kişisel demo.
+        </div>
+        <div class="modal-actions" style="justify-content:flex-start;">
+          <button id="settings-legal-btn" class="btn btn-secondary" type="button" style="padding:7px 11px;font-size:11.5px;">Açık Kaynak Lisansları &amp; Gizlilik</button>
+          <button id="settings-reopen-age-btn" class="btn btn-secondary" type="button" style="padding:7px 11px;font-size:11.5px;">Yaş ve Gizlilik Uyarısını Tekrar Göster</button>
+          <button id="settings-clear-storage-btn" class="btn btn-danger" type="button" style="padding:7px 11px;font-size:11.5px;">Kayıtlı Verileri Temizle (localStorage)</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button id="settings-reset-btn" class="btn btn-danger" type="button">Varsayılanlara Sıfırla</button>
+        <button id="settings-save-btn" class="btn btn-primary" type="button">Kaydet ve Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="modal-overlay hidden">
+    <div class="result-card glass">
+      <h2 id="result-title" style="margin:0 0 6px;font-size:27px;">Hedef Etkisiz</h2>
+      <p id="result-sub" style="margin:0;color:#cbd5e1;font-size:13.5px;"></p>
+      <div class="result-stats mono">
+        <div class="result-stat">ATIŞ<strong id="res-hit">-</strong></div>
+        <div class="result-stat">MESAFE<strong id="res-dist">-</strong></div>
+        <div class="result-stat">SÜRE<strong id="res-time">-</strong></div>
+        <div class="result-stat">SKOR / SERİ<strong id="res-score">-</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button id="res-next-btn" class="btn btn-primary" type="button">Yeni Görev (R / ✕)</button>
+        <button id="res-settings-btn" class="btn btn-secondary" type="button">⚙ Ayarlar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+/*
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+const SETTINGS_KEY = 'avadeonsnipergame_settings';
+const AGE_SKIP_KEY = 'avadeonsnipergame_age_skip';
+
+const DEFAULT_SETTINGS = {
+  mouseSens: 1.0,
+  scopeMult: 0.42,
+  gpSens: 1.2,
+  deadzone: 0.12,
+  sway: 0,
+  fov: 56,
+  volume: 70,
+  gfx: 'high',
+  optic: 'sunset'
+};
+
+function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+function safeClearAppStorage() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('avadeonsnipergame_')) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+    return keys.length;
+  } catch (_) { return 0; }
+}
+
+function loadSettings() {
+  try {
+    const raw = safeGet(SETTINGS_KEY);
+    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+  } catch (_) { return { ...DEFAULT_SETTINGS }; }
+}
+
+const SETTINGS = loadSettings();
+function saveSettings() { safeSet(SETTINGS_KEY, JSON.stringify(SETTINGS)); }
+
+const OPTIC_NAMES = {
+  sunset: 'Gün Batımı',
+  night: 'Gece Görüşü',
+  thermal: 'Termal FLIR'
+};
+const ZOOM_LEVELS = [4, 8, 12];
+
+let THREE = null;
+let engineSourceLabel = 'Yüklenmedi';
+let engineBooted = false;
+
+const STATE = {
+  phase: 'age', // age | loading | start | playing | win | fail
+  ageOpen: true,
+  legalOpen: false,
+  settingsOpen: false,
+  zoomPhotoOpen: false,
+  mission: 1,
+  score: 0,
+  streak: 0,
+  missionStartTime: 0,
+  isScoped: false,
+  zoomIdx: 0,
+  yaw: 0,
+  pitch: -0.50,
+  recoilPitch: 0,
+  recoilYaw: 0,
+  pointerLocked: false,
+  isDragging: false,
+  dragDist: 0,
+  lastMouseX: 0,
+  lastMouseY: 0,
+  hitstopUntil: 0,
+  shotCooldownUntil: 0,
+  compassUntil: 0,
+  slowMo: false,
+  stamina: 100,
+  activePhotoTab: 'portrait',
+  targetPortraitUrl: '',
+  targetFullUrl: '',
+  keys: {},
+  prevGpButtons: [],
+  gpConnected: false
+};
+
+function showError(title, err) {
+  const ov = document.getElementById('error-overlay');
+  const msg = document.getElementById('error-msg');
+  msg.textContent = `${title}\n${err && err.stack ? err.stack : (err && err.message ? err.message : String(err))}`;
+  ov.style.display = 'flex';
+}
+
+let toastTimer = null;
+function showToast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+/* =====================================================================
+   LOCAL-FIRST THREE.JS LOADER (ZERO NETWORK BEFORE AGE CONFIRMATION)
+   ===================================================================== */
+async function loadThreeEngine() {
+  try {
+    const localMod = await import('./vendor/three.module.min.js');
+    THREE = localMod;
+    engineSourceLabel = 'Motor: Yerel (./vendor)';
+    return THREE;
+  } catch (_) {
+    // Expected silent fallback if ./vendor/ is not present
+  }
+  const cdnMod = await import('three');
+  THREE = cdnMod;
+  engineSourceLabel = 'Motor: CDN jsDelivr 0.170.0';
+  return THREE;
+}
+
+/* =====================================================================
+   SYNTHESIZED WEB AUDIO (UNLOCKED ONLY AFTER USER GESTURE)
+   ===================================================================== */
+const AudioSys = {
+  ctx: null,
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return;
+    }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    } catch (_) {}
+  },
+  vol() { return Math.max(0, Math.min(1, SETTINGS.volume / 100)); },
+  click(freq = 640, dur = 0.04) {
+    if (!this.ctx || this.vol() <= 0) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + dur);
+    g.gain.setValueAtTime(0.13 * this.vol(), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + dur);
+  },
+  shot() {
+    if (!this.ctx || this.vol() <= 0) return;
+    const t = this.ctx.currentTime;
+    const v = this.vol();
+    const len = Math.floor(this.ctx.sampleRate * 0.9);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.exp(-i / (this.ctx.sampleRate * 0.085));
+      const echo = i > this.ctx.sampleRate * 0.19 ? 0.30 * Math.exp(-(i - this.ctx.sampleRate * 0.19) / (this.ctx.sampleRate * 0.24)) : 0;
+      data[i] = (Math.random() * 2 - 1) * (env + echo);
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2900, t);
+    lp.frequency.exponentialRampToValueAtTime(300, t + 0.7);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.65 * v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+    src.connect(lp).connect(g).connect(this.ctx.destination);
+    src.start(t);
+
+    const osc = this.ctx.createOscillator();
+    const og = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(145, t);
+    osc.frequency.exponentialRampToValueAtTime(36, t + 0.2);
+    og.gain.setValueAtTime(0.55 * v, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(og).connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + 0.24);
+    setTimeout(() => this.click(430, 0.065), 340);
+  },
+  win() {
+    if (!this.ctx || this.vol() <= 0) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.09);
+      g.gain.setValueAtTime(0.16 * this.vol(), t + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.34);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.36);
+    });
+  },
+  fail() {
+    if (!this.ctx || this.vol() <= 0) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(175, t);
+    o.frequency.linearRampToValueAtTime(105, t + 0.42);
+    g.gain.setValueAtTime(0.16 * this.vol(), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.46);
+  }
+};
+
+/* =====================================================================
+   MODALS & UI (AVAILABLE IMMEDIATELY BEFORE THREE.JS LOADS)
+   ===================================================================== */
+function syncSettingsUI() {
+  document.getElementById('opt-mouse-sens').value = SETTINGS.mouseSens;
+  document.getElementById('val-mouse-sens').textContent = SETTINGS.mouseSens.toFixed(2);
+  document.getElementById('opt-scope-mult').value = SETTINGS.scopeMult;
+  document.getElementById('val-scope-mult').textContent = SETTINGS.scopeMult.toFixed(2);
+  document.getElementById('opt-gp-sens').value = SETTINGS.gpSens;
+  document.getElementById('val-gp-sens').textContent = SETTINGS.gpSens.toFixed(2);
+  document.getElementById('opt-deadzone').value = SETTINGS.deadzone;
+  document.getElementById('val-deadzone').textContent = SETTINGS.deadzone.toFixed(2);
+  document.getElementById('opt-sway').value = SETTINGS.sway;
+  document.getElementById('val-sway').textContent = `${SETTINGS.sway}%`;
+  document.getElementById('opt-fov').value = SETTINGS.fov;
+  document.getElementById('val-fov').textContent = `${SETTINGS.fov}°`;
+  document.getElementById('opt-vol').value = SETTINGS.volume;
+  document.getElementById('val-vol').textContent = `${SETTINGS.volume}%`;
+  document.getElementById('opt-gfx').value = SETTINGS.gfx;
+  document.getElementById('opt-optic').value = SETTINGS.optic;
+  document.getElementById('settings-engine-info').textContent = engineSourceLabel;
+  document.getElementById('start-engine-badge').textContent = engineSourceLabel;
+}
+
+function openLegal() {
+  STATE.legalOpen = true;
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+  document.getElementById('legal-modal').classList.remove('hidden');
+}
+function closeLegal() {
+  STATE.legalOpen = false;
+  document.getElementById('legal-modal').classList.add('hidden');
+}
+function openSettings() {
+  STATE.settingsOpen = true;
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+  syncSettingsUI();
+  document.getElementById('settings-modal').classList.remove('hidden');
+}
+function closeSettings() {
+  STATE.settingsOpen = false;
+  saveSettings();
+  document.getElementById('settings-modal').classList.add('hidden');
+  if (STATE.phase === 'playing' && !STATE.ageOpen && !STATE.legalOpen) requestLockSafe();
+}
+function showAgeModal() {
+  STATE.ageOpen = true;
+  document.getElementById('age-prompt-view').classList.remove('hidden');
+  document.getElementById('age-declined-view').classList.add('hidden');
+  document.getElementById('age-modal').classList.remove('hidden');
+  document.getElementById('start-screen').classList.add('hidden');
+}
+
+function requestLockSafe() {
+  try {
+    const c = document.getElementById('game-canvas');
+    if (c && c.requestPointerLock) {
+      const p = c.requestPointerLock();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  } catch (_) {}
+}
+
+document.getElementById('age-legal-btn').addEventListener('click', openLegal);
+document.getElementById('start-legal-btn').addEventListener('click', openLegal);
+document.getElementById('hud-legal-btn').addEventListener('click', openLegal);
+document.getElementById('settings-legal-btn').addEventListener('click', openLegal);
+document.getElementById('legal-close-x').addEventListener('click', closeLegal);
+document.getElementById('legal-close-btn').addEventListener('click', closeLegal);
+
+document.getElementById('age-decline-btn').addEventListener('click', () => {
+  document.getElementById('age-prompt-view').classList.add('hidden');
+  document.getElementById('age-declined-view').classList.remove('hidden');
+});
+document.getElementById('age-return-btn').addEventListener('click', () => {
+  document.getElementById('age-declined-view').classList.add('hidden');
+  document.getElementById('age-prompt-view').classList.remove('hidden');
+});
+
+async function handleAgeAccepted() {
+  if (document.getElementById('age-skip-checkbox').checked) safeSet(AGE_SKIP_KEY, '1');
+  STATE.ageOpen = false;
+  document.getElementById('age-modal').classList.add('hidden');
+  AudioSys.init();
+
+  if (!engineBooted) {
+    STATE.phase = 'loading';
+    document.getElementById('loading-overlay').classList.remove('hidden');
+    try {
+      await loadThreeEngine();
+      bootGame();
+      engineBooted = true;
+      document.getElementById('loading-overlay').classList.add('hidden');
+      STATE.phase = 'start';
+      document.getElementById('start-screen').classList.remove('hidden');
+      syncSettingsUI();
+    } catch (err) {
+      document.getElementById('loading-overlay').classList.add('hidden');
+      showError('Three.js Motor Yükleme Hatası:', err);
+    }
+  } else {
+    document.getElementById('start-screen').classList.remove('hidden');
+  }
+}
+
+document.getElementById('age-accept-btn').addEventListener('click', handleAgeAccepted);
+
+document.getElementById('settings-reopen-age-btn').addEventListener('click', () => {
+  safeClearAppStorage();
+  document.getElementById('age-skip-checkbox').checked = false;
+  closeSettings();
+  showAgeModal();
+});
+document.getElementById('settings-clear-storage-btn').addEventListener('click', () => {
+  const count = safeClearAppStorage();
+  showToast(`${count} yerel kayıt temizlendi (localStorage).`);
+});
+
+/* =====================================================================
+   GAME ENGINE (INITIALIZED ONLY AFTER USER CONFIRMS #age-modal)
+   ===================================================================== */
+let renderer, scene, camera, sunLight, hemiLight, studioScene, raycaster;
+let envMaterials = [], lampLights = [], lampGlobes = [], waterRings = [], benchSeats = [];
+let npcs = [], targetNpc = null, tracers = [], dustPuffs = [], customGlbRoot = null;
+let startMissionFn = () => {}, fireShotFn = () => {}, toggleScopeFn = () => {}, cycleZoomFn = () => {}, cycleOpticFn = () => {};
+let applyOpticFn = () => {}, applyGraphicsFn = () => {}, updateTargetUIFn = () => {}, spawnCrowdFn = () => {};
+
+function bootGame() {
+  const canvas = document.getElementById('game-canvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); showToast('WebGL bağlamı kesildi...'); });
+  canvas.addEventListener('webglcontextrestored', () => { showToast('WebGL bağlamı geri yüklendi.'); });
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#28314d');
+  scene.fog = new THREE.FogExp2('#313654', 0.010);
+
+  camera = new THREE.PerspectiveCamera(SETTINGS.fov, window.innerWidth / window.innerHeight, 0.2, 220);
+  camera.position.set(0, 14.5, 20.5);
+  camera.rotation.order = 'YXZ';
+
+  raycaster = new THREE.Raycaster();
+
+  // Studio scene for target PNG capture
+  studioScene = new THREE.Scene();
+  studioScene.background = new THREE.Color('#1f2937');
+  const sKey = new THREE.DirectionalLight('#fff7ed', 2.4); sKey.position.set(2.5, 4, 3.5); studioScene.add(sKey);
+  const sFill = new THREE.DirectionalLight('#93c5fd', 1.1); sFill.position.set(-3, 2, 2); studioScene.add(sFill);
+  const sRim = new THREE.DirectionalLight('#38bdf8', 1.2); sRim.position.set(0, 3, -3.5); studioScene.add(sRim);
+  studioScene.add(new THREE.HemisphereLight('#e2e8f0', '#334155', 0.85));
+
+  // Lights
+  hemiLight = new THREE.HemisphereLight('#93c5fd', '#4338ca', 0.9);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight('#ffd199', 2.2);
+  sunLight.position.set(18, 26, 14);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 2; sunLight.shadow.camera.far = 90;
+  sunLight.shadow.camera.left = -28; sunLight.shadow.camera.right = 28;
+  sunLight.shadow.camera.top = 28; sunLight.shadow.camera.bottom = -28;
+  sunLight.shadow.bias = -0.0006;
+  scene.add(sunLight);
+
+  // Seeded RNG & Procedural Textures
+  const mulberry32 = (a) => () => {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  function makeCobbleTextures(size = 256) {
+    const rng = mulberry32(42);
+    const pts = Array.from({ length: 44 }, () => [rng(), rng(), 0.72 + rng() * 0.28]);
+    const cCan = document.createElement('canvas');
+    const rCan = document.createElement('canvas');
+    const bCan = document.createElement('canvas');
+    cCan.width = cCan.height = rCan.width = rCan.height = bCan.width = bCan.height = size;
+    const cCtx = cCan.getContext('2d'), rCtx = rCan.getContext('2d'), bCtx = bCan.getContext('2d');
+    const cImg = cCtx.createImageData(size, size), rImg = rCtx.createImageData(size, size), bImg = bCtx.createImageData(size, size);
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = x / size, v = y / size;
+        let d1 = 9, d2 = 9, shade = 0.8;
+        for (let i = 0; i < pts.length; i++) {
+          let dx = Math.abs(u - pts[i][0]); if (dx > 0.5) dx = 1 - dx;
+          let dy = Math.abs(v - pts[i][1]); if (dy > 0.5) dy = 1 - dy;
+          const d = Math.hypot(dx, dy);
+          if (d < d1) { d2 = d1; d1 = d; shade = pts[i][2]; }
+          else if (d < d2) d2 = d;
         }
+        const edge = Math.min(1, (d2 - d1) * 18);
+        const puddle = Math.sin(u * Math.PI * 2) * Math.cos(v * Math.PI * 2) > 0.48 ? 1 : 0;
+        const base = (edge > 0.16 ? 115 * shade : 50) + (rng() - 0.5) * 12;
+        const p = (y * size + x) * 4;
+        const dark = puddle ? 0.72 : 1;
+        cImg.data[p] = Math.round(base * 1.02 * dark);
+        cImg.data[p + 1] = Math.round(base * 0.99 * dark);
+        cImg.data[p + 2] = Math.round(base * 0.94 * dark);
+        cImg.data[p + 3] = 255;
 
-        // Kaydırma Animasyonları (Intersection Observer)
-        const animatedElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
+        const rv = puddle ? 34 : Math.round(165 + (1 - edge) * 65);
+        rImg.data[p] = rImg.data[p + 1] = rImg.data[p + 2] = rv; rImg.data[p + 3] = 255;
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                } else {
-                    entry.target.classList.remove('active');
-                }
-            });
-        }, {
-            threshold: 0.15
+        const bv = Math.round(edge * 220 + rng() * 25);
+        bImg.data[p] = bImg.data[p + 1] = bImg.data[p + 2] = bv; bImg.data[p + 3] = 255;
+      }
+    }
+    cCtx.putImageData(cImg, 0, 0); rCtx.putImageData(rImg, 0, 0); bCtx.putImageData(bImg, 0, 0);
+    const map = new THREE.CanvasTexture(cCan); map.colorSpace = THREE.SRGBColorSpace;
+    const roughnessMap = new THREE.CanvasTexture(rCan);
+    const bumpMap = new THREE.CanvasTexture(bCan);
+    [map, roughnessMap, bumpMap].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); });
+    return { map, roughnessMap, bumpMap };
+  }
+
+  function makeStuccoTex(hex, seed) {
+    const rng = mulberry32(seed);
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const ctx = c.getContext('2d'); ctx.fillStyle = hex; ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.05)';
+      ctx.fillRect(rng() * 128, rng() * 128, 4 + rng() * 10, 4 + rng() * 10);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  function regMat(mat, baseHex) {
+    mat.userData.baseColor = new THREE.Color(baseHex);
+    mat.userData.baseEmissive = mat.emissive ? mat.emissive.clone() : new THREE.Color(0);
+    mat.userData.baseEmissiveInt = mat.emissiveIntensity || 0;
+    envMaterials.push(mat);
+    return mat;
+  }
+
+  // Sky Gradient Dome
+  const skyGeo = new THREE.SphereGeometry(140, 24, 16);
+  const skyCan = document.createElement('canvas'); skyCan.width = 16; skyCan.height = 128;
+  const sCtx = skyCan.getContext('2d');
+  const grad = sCtx.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#3b4266'); grad.addColorStop(0.85, '#c27a57'); grad.addColorStop(1, '#1e293b');
+  sCtx.fillStyle = grad; sCtx.fillRect(0, 0, 16, 128);
+  const skyTex = new THREE.CanvasTexture(skyCan); skyTex.colorSpace = THREE.SRGBColorSpace;
+  const skyMesh = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+  scene.add(skyMesh);
+
+  // Build Plaza
+  const cobble = makeCobbleTextures(256);
+  const groundMat = regMat(new THREE.MeshStandardMaterial({
+    map: cobble.map, roughnessMap: cobble.roughnessMap, bumpMap: cobble.bumpMap, bumpScale: 0.04, roughness: 0.9, metalness: 0.08
+  }), '#b4aca1');
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+  const marbleMat = regMat(new THREE.MeshStandardMaterial({ color: '#e7e2d8', roughness: 0.38, metalness: 0.05 }), '#e7e2d8');
+  const inlay = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.75, 40), regMat(new THREE.MeshStandardMaterial({ color: '#9c9284', roughness: 0.8 }), '#9c9284'));
+  inlay.rotation.x = -Math.PI / 2; inlay.position.y = 0.015; inlay.receiveShadow = true; scene.add(inlay);
+
+  // Tiered Fountain
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.8, 8), marbleMat);
+  basin.position.y = 0.4; basin.castShadow = true; basin.receiveShadow = true; scene.add(basin);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 0.62, 8),
+    new THREE.MeshStandardMaterial({ color: '#2b93b8', roughness: 0.14, metalness: 0.3, transparent: true, opacity: 0.9 }));
+  water.position.y = 0.42; scene.add(water);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.9, 12), marbleMat);
+  pillar.position.y = 1.1; pillar.castShadow = true; scene.add(pillar);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.36, 0.34, 12), marbleMat);
+  bowl.position.y = 2.02; bowl.castShadow = true; scene.add(bowl);
+
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.45, 28),
+      new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.75; ring.userData.phase = i / 3;
+    waterRings.push(ring); scene.add(ring);
+  }
+
+  // 4 Wooden Benches
+  const woodMat = regMat(new THREE.MeshStandardMaterial({ color: '#7c4d2e', roughness: 0.78 }), '#7c4d2e');
+  const ironMat = regMat(new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.45, metalness: 0.7 }), '#1f2937');
+  [
+    { x: -6.2, z: -2.2, ry: Math.PI / 2 },
+    { x: 6.2, z: -2.2, ry: -Math.PI / 2 },
+    { x: 0, z: -6.6, ry: 0 },
+    { x: 0, z: 6.4, ry: Math.PI }
+  ].forEach((cfg) => {
+    const b = new THREE.Group(); b.position.set(cfg.x, 0, cfg.z); b.rotation.y = cfg.ry;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.56), woodMat); seat.position.y = 0.42; seat.castShadow = true; seat.receiveShadow = true; b.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.48, 0.07), woodMat); back.position.set(0, 0.72, -0.25); back.castShadow = true; b.add(back);
+    [-1.08, 1.08].forEach((lx) => { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.42, 0.5), ironMat); leg.position.set(lx, 0.21, 0); leg.castShadow = true; b.add(leg); });
+    scene.add(b); benchSeats.push(cfg);
+  });
+
+  // 6 Street Lamps
+  [[-9.2, -9.2], [9.2, -9.2], [-10.2, 0], [10.2, 0], [-8.8, 8.8], [8.8, 8.8]].forEach(([x, z]) => {
+    const lg = new THREE.Group(); lg.position.set(x, 0, z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.7, 8), ironMat); base.position.y = 0.35; base.castShadow = true; lg.add(base);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.1, 8), ironMat); pole.position.y = 2.6; pole.castShadow = true; lg.add(pole);
+    const gm = new THREE.MeshStandardMaterial({ color: '#fff4d4', emissive: '#ffb84d', emissiveIntensity: 1.5, roughness: 0.2 });
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), gm); globe.position.y = 4.82; lg.add(globe); lampGlobes.push(gm);
+    const pt = new THREE.PointLight('#ffca7a', 5.5, 16, 1.6); pt.position.set(x, 4.8, z); scene.add(pt); lampLights.push(pt);
+    scene.add(lg);
+  });
+
+  // Trees
+  const trunkMat = regMat(new THREE.MeshStandardMaterial({ color: '#5b3a24', roughness: 0.9 }), '#5b3a24');
+  const leaf1 = regMat(new THREE.MeshStandardMaterial({ color: '#2f5d3a', roughness: 0.85 }), '#2f5d3a');
+  const leaf2 = regMat(new THREE.MeshStandardMaterial({ color: '#3b7345', roughness: 0.85 }), '#3b7345');
+  [[-13.5, -11.5, 'c'], [13.5, -11.5, 'c'], [-14, -2, 'b'], [14, -2, 'b'], [-13.5, 9.5, 'c'], [13.5, 9.5, 'c']].forEach(([x, z, type]) => {
+    const t = new THREE.Group(); t.position.set(x, 0, z);
+    const planter = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.4, 8), marbleMat); planter.position.y = 0.2; planter.castShadow = true; planter.receiveShadow = true; t.add(planter);
+    if (type === 'c') {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.2, 8), trunkMat); tr.position.y = 0.9; t.add(tr);
+      for (let i = 0; i < 3; i++) {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95 - i * 0.22, 2.5 - i * 0.3, 10), i % 2 ? leaf2 : leaf1);
+        cone.position.y = 2.4 + i * 1.35; cone.castShadow = true; t.add(cone);
+      }
+    } else {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.6, 8), trunkMat); tr.position.y = 1.6; tr.castShadow = true; t.add(tr);
+      const cr = new THREE.Mesh(new THREE.SphereGeometry(1.75, 12, 10), leaf2); cr.position.y = 3.7; cr.castShadow = true; t.add(cr);
+    }
+    scene.add(t);
+  });
+
+  // Cafe tables & umbrellas
+  const umbMat = regMat(new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.8 }), '#b45309');
+  [[-11.8, -6.2], [-11.8, 3.6], [11.8, -6.2], [11.8, 3.6]].forEach(([x, z]) => {
+    const cg = new THREE.Group(); cg.position.set(x, 0, z);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 8), ironMat); pole.position.y = 1.2; cg.add(pole);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 12), marbleMat); top.position.y = 0.78; top.castShadow = true; top.receiveShadow = true; cg.add(top);
+    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.45, 0.55, 10), umbMat); umb.position.y = 2.45; umb.castShadow = true; cg.add(umb);
+    scene.add(cg);
+  });
+
+  // Buildings (North, West, East — South kept completely open)
+  const roofMat = regMat(new THREE.MeshStandardMaterial({ color: '#8f3f2f', roughness: 0.82 }), '#8f3f2f');
+  const winMat = new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#ffcf7d', emissiveIntensity: 0.35, roughness: 0.25 });
+  const addBldg = (x, z, w, h, d, hex, seed) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), regMat(new THREE.MeshStandardMaterial({ map: makeStuccoTex(hex, seed), roughness: 0.84 }), hex));
+    b.position.set(x, h / 2, z); b.castShadow = true; b.receiveShadow = true; scene.add(b);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.65, d + 0.6), roofMat); roof.position.set(x, h + 0.3, z); roof.castShadow = true; scene.add(roof);
+  };
+  addBldg(-11, -21, 13, 12, 9, '#d6c3a5', 11);
+  addBldg(2, -22, 12, 14.5, 9, '#c9977b', 19);
+  addBldg(15, -21, 12, 11.5, 9, '#c8bfa9', 23);
+  addBldg(-22, -10, 9, 13, 13, '#cbb392', 31);
+  addBldg(-22, 5, 9, 11, 14, '#bf9e84', 37);
+  addBldg(22, -10, 9, 12.5, 13, '#c5a58d', 41);
+  addBldg(22, 5, 9, 13.5, 14, '#d3c2a6', 47);
+
+  for (let i = -3; i <= 3; i++) {
+    for (let fl = 0; fl < 3; fl++) {
+      const wm = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.5), winMat);
+      wm.position.set(i * 4.2, 3.0 + fl * 3.1, -16.45);
+      scene.add(wm);
+    }
+  }
+
+  // Floating atmospheric dust particles
+  const dustGeo = new THREE.BufferGeometry();
+  const dPos = new Float32Array(90 * 3);
+  for (let i = 0; i < 90; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 32;
+    dPos[i * 3 + 1] = 1 + Math.random() * 14;
+    dPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#fde68a', size: 0.09, transparent: true, opacity: 0.38 }));
+  scene.add(dustPts);
+
+  /* =====================================================================
+     CHARACTER BUILDER (SOLID PRIMITIVES, ZERO LATHE/SKINNEDMESH/NEG SCALE)
+     ===================================================================== */
+  const COATS = [
+    { name: 'Kırmızı Kaban', color: '#b91c1c', style: 'coat' },
+    { name: 'Lacivert Ceket', color: '#1d4ed8', style: 'jacket' },
+    { name: 'Zümrüt Kazak', color: '#047857', style: 'hoodie' },
+    { name: 'Sarı Mont', color: '#d97706', style: 'jacket' },
+    { name: 'Mor Palto', color: '#6d28d9', style: 'coat' },
+    { name: 'Bordo Ceket', color: '#881337', style: 'jacket' },
+    { name: 'Turkuaz Mont', color: '#0e7490', style: 'hoodie' },
+    { name: 'Antrasit Palto', color: '#334155', style: 'coat' }
+  ];
+  const HEADGEAR = [
+    { id: 'none', name: 'Şapkasız' },
+    { id: 'fedora', name: 'Fötr Şapka' },
+    { id: 'beanie', name: 'Bere' },
+    { id: 'cap', name: 'Kasket' },
+    { id: 'beret', name: 'Ressam Beresi' }
+  ];
+  const ACCESSORIES = [
+    { id: 'none', name: 'Yok' },
+    { id: 'glasses', name: 'Güneş Gözlüğü' },
+    { id: 'briefcase', name: 'Evrak Çantası' },
+    { id: 'backpack', name: 'Sırt Çantası' },
+    { id: 'scarf', name: 'Atkı' },
+    { id: 'umbrella', name: 'Şemsiye' }
+  ];
+  const PANTS = ['#1e293b', '#334155', '#3f3f46', '#44403c', '#1f2937'];
+  const SKINS = ['#f1c7a6', '#e2ad86', '#c68863', '#f5d4b9'];
+  const HAIRS = ['#1c1917', '#442f1c', '#7c4d25', '#52525b'];
+  const traitKey = (t) => `${t.coat.color}|${t.headgear.id}|${t.accessory.id}|${t.pants}`;
+
+  function buildHuman(npcId, traits) {
+    const root = new THREE.Group();
+    root.userData.characterId = npcId;
+    root.frustumCulled = false;
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: traits.skin, roughness: 0.65 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: traits.coat.color, roughness: 0.78 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: traits.pants, roughness: 0.82 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.52 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: traits.hair, roughness: 0.85 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35 });
+    const accMat = new THREE.MeshStandardMaterial({ color: traits.headgear.id === 'beanie' ? '#e11d48' : '#78350f', roughness: 0.72 });
+
+    const mark = (mesh, hitPart = 'body') => {
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
+      mesh.userData.characterId = npcId; mesh.userData.hitPart = hitPart;
+      return mesh;
+    };
+
+    const hips = new THREE.Group(); hips.frustumCulled = false; root.add(hips);
+    const pelvis = mark(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.20, 0.23), pantsMat)); pelvis.position.y = 0.92; hips.add(pelvis);
+
+    const makeLeg = (xOff) => {
+      const hip = new THREE.Group(); hip.position.set(xOff, 0.90, 0); hip.frustumCulled = false;
+      const thigh = mark(new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.29, 6, 12), pantsMat)); thigh.position.y = -0.22; hip.add(thigh);
+      const knee = new THREE.Group(); knee.position.set(0, -0.42, 0); knee.frustumCulled = false; hip.add(knee);
+      const shin = mark(new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.29, 6, 12), pantsMat)); shin.position.y = -0.21; knee.add(shin);
+      const shoe = mark(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.24), shoeMat)); shoe.position.set(0, -0.43, 0.045); knee.add(shoe);
+      hips.add(hip);
+      return { hip, knee };
+    };
+    const leftLeg = makeLeg(-0.105);
+    const rightLeg = makeLeg(0.105);
+
+    const torso = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.185, 0.56, 14), coatMat)); torso.position.y = 1.18; hips.add(torso);
+    if (traits.coat.style === 'coat') {
+      const skirt = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.245, 0.34, 14), coatMat)); skirt.position.y = 0.80; hips.add(skirt);
+    }
+    const belt = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.192, 0.192, 0.055, 14), darkMat)); belt.position.y = 0.99; hips.add(belt);
+
+    [-0.225, 0.225].forEach((sx) => {
+      const cap = mark(new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), coatMat)); cap.position.set(sx, 1.38, 0); hips.add(cap);
+    });
+    const collar = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.128, 0.08, 12), coatMat)); collar.position.y = 1.44; hips.add(collar);
+
+    const makeArm = (side) => {
+      const shoulder = new THREE.Group(); shoulder.position.set(side * 0.245, 1.38, 0); shoulder.frustumCulled = false;
+      const upper = mark(new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.19, 6, 10), coatMat)); upper.position.y = -0.15; shoulder.add(upper);
+      const elbow = new THREE.Group(); elbow.position.set(0, -0.28, 0); elbow.frustumCulled = false; shoulder.add(elbow);
+      const fore = mark(new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.18, 6, 10), coatMat)); fore.position.y = -0.13; elbow.add(fore);
+      const hand = mark(new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat)); hand.position.y = -0.28; elbow.add(hand);
+      hips.add(shoulder);
+      return { shoulder, elbow };
+    };
+    const leftArm = makeArm(-1);
+    const rightArm = makeArm(1);
+
+    const headGroup = new THREE.Group(); headGroup.position.set(0, 1.46, 0); headGroup.frustumCulled = false; hips.add(headGroup);
+    const neck = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.12, 10), skinMat), 'head'); neck.position.y = 0.04; headGroup.add(neck);
+    const head = mark(new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 14), skinMat), 'head'); head.scale.set(0.95, 1.12, 1.0); head.position.y = 0.155; headGroup.add(head);
+    const hair = mark(new THREE.Mesh(new THREE.SphereGeometry(0.118, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat), 'head'); hair.position.set(0, 0.175, -0.006); headGroup.add(hair);
+    [-0.042, 0.042].forEach((ex) => {
+      const eye = mark(new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 8), darkMat), 'head'); eye.position.set(ex, 0.165, 0.102); headGroup.add(eye);
+    });
+    const nose = mark(new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.042, 0.03), skinMat), 'head'); nose.position.set(0, 0.145, 0.112); headGroup.add(nose);
+
+    if (traits.headgear.id === 'fedora') {
+      const brim = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.21, 0.022, 16), darkMat), 'head'); brim.position.y = 0.23; headGroup.add(brim);
+      const crown = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.125, 0.12, 14), darkMat), 'head'); crown.position.y = 0.295; headGroup.add(crown);
+    } else if (traits.headgear.id === 'beanie') {
+      const b = mark(new THREE.Mesh(new THREE.SphereGeometry(0.124, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), accMat), 'head'); b.position.y = 0.20; headGroup.add(b);
+    } else if (traits.headgear.id === 'cap') {
+      const dome = mark(new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), accMat), 'head'); dome.position.y = 0.19; headGroup.add(dome);
+      const visor = mark(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.11), accMat), 'head'); visor.position.set(0, 0.21, 0.125); headGroup.add(visor);
+    } else if (traits.headgear.id === 'beret') {
+      const br = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.05, 14), accMat), 'head'); br.position.set(0.02, 0.255, -0.01); br.rotation.z = -0.18; headGroup.add(br);
+    }
+
+    if (traits.accessory.id === 'glasses') {
+      const g = mark(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.036, 0.025), darkMat), 'head'); g.position.set(0, 0.165, 0.108); headGroup.add(g);
+    } else if (traits.accessory.id === 'scarf') {
+      const sc = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.128, 0.135, 0.085, 14), new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.85 }))); sc.position.y = 1.43; hips.add(sc);
+    } else if (traits.accessory.id === 'backpack') {
+      const pk = mark(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.15), accMat)); pk.position.set(0, 1.22, -0.20); hips.add(pk);
+    } else if (traits.accessory.id === 'briefcase') {
+      const bc = mark(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.38), accMat)); bc.position.set(0.03, -0.34, 0.04); rightArm.elbow.add(bc);
+    } else if (traits.accessory.id === 'umbrella') {
+      const um = mark(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.88, 8), darkMat)); um.position.set(0, -0.30, 0.06); um.rotation.x = 0.25; leftArm.elbow.add(um);
+    }
+
+    root.traverse((o) => {
+      o.frustumCulled = false;
+      if (o.isMesh && o.material) {
+        o.userData.origColor = o.material.color.clone();
+        o.userData.origEmissive = o.material.emissive ? o.material.emissive.clone() : new THREE.Color(0);
+        o.userData.origEmissiveInt = o.material.emissiveIntensity || 0;
+      }
+    });
+    return { root, hips, headGroup, leftLeg, rightLeg, leftArm, rightArm };
+  }
+
+  /* =====================================================================
+     CROWD (9 WALKING, 5 STANDING, 5 SEATED = 19 TOTAL)
+     ===================================================================== */
+  const WALK_LOOPS = [
+    [[-5.2, -5.2], [5.2, -5.2], [5.2, 4.8], [-5.2, 4.8]],
+    [[8.0, -7.2], [8.0, 7.2], [-8.0, 7.2], [-8.0, -7.2]],
+    [[-9.5, 4.2], [-4.4, 8.8], [4.4, 8.8], [9.5, 4.2]],
+    [[-3.8, -8.5], [3.8, -8.5], [4.2, -4.6], [-4.2, -4.6]],
+    [[-8.2, -3.0], [-4.2, -0.2], [-8.2, 2.8]],
+    [[8.2, 2.8], [4.2, -0.2], [8.2, -3.0]],
+    [[-4.5, 4.5], [4.5, 4.5], [4.5, 9.5], [-4.5, 9.5]],
+    [[-6.5, -10.5], [6.5, -10.5], [6.5, -7.5], [-6.5, -7.5]],
+    [[0, -11.5], [9.5, -9.5], [9.5, 0], [0, -11.5]]
+  ];
+  const STAND_SPOTS = [
+    { x: -3.8, z: 2.2, ry: 0.4 }, { x: 3.9, z: 1.8, ry: -0.5 },
+    { x: -1.8, z: -4.2, ry: 0.2 }, { x: 2.2, z: 8.2, ry: -0.3 },
+    { x: -9.8, z: -5.4, ry: 1.1 }
+  ];
+
+  function createUniqueTraits(used) {
+    for (let i = 0; i < 120; i++) {
+      const t = {
+        coat: COATS[Math.floor(Math.random() * COATS.length)],
+        headgear: HEADGEAR[Math.floor(Math.random() * HEADGEAR.length)],
+        accessory: ACCESSORIES[Math.floor(Math.random() * ACCESSORIES.length)],
+        pants: PANTS[Math.floor(Math.random() * PANTS.length)],
+        skin: SKINS[Math.floor(Math.random() * SKINS.length)],
+        hair: HAIRS[Math.floor(Math.random() * HAIRS.length)]
+      };
+      const k = traitKey(t);
+      if (!used.has(k)) { used.add(k); return t; }
+    }
+    return { coat: COATS[0], headgear: HEADGEAR[1], accessory: ACCESSORIES[1], pants: PANTS[0], skin: SKINS[0], hair: HAIRS[0] };
+  }
+
+  function renderStudioPNG(obj, width, height, camPos, lookAt) {
+    const rt = new THREE.WebGLRenderTarget(width, height, { type: THREE.UnsignedByteType, colorSpace: THREE.LinearSRGBColorSpace });
+    const cam = new THREE.PerspectiveCamera(34, width / height, 0.1, 20);
+    cam.position.copy(camPos); cam.lookAt(lookAt);
+
+    studioScene.add(obj);
+    const prevTarget = renderer.getRenderTarget();
+    const prevTone = renderer.toneMapping;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setRenderTarget(rt);
+    renderer.render(studioScene, cam);
+
+    const pixels = new Uint8Array(width * height * 4);
+    renderer.readRenderTargetPixels(rt, 0, 0, width, height, pixels);
+    renderer.setRenderTarget(prevTarget);
+    renderer.toneMapping = prevTone;
+    studioScene.remove(obj);
+    rt.dispose();
+
+    const out = document.createElement('canvas'); out.width = width; out.height = height;
+    const ctx = out.getContext('2d');
+    const img = ctx.createImageData(width, height);
+    const toSRGB = (v) => {
+      const c = v / 255;
+      const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+      return Math.min(255, Math.max(0, Math.round(s * 255)));
+    };
+    for (let y = 0; y < height; y++) {
+      const sr = (height - 1 - y) * width * 4;
+      const dr = y * width * 4;
+      for (let x = 0; x < width; x++) {
+        const sp = sr + x * 4, dp = dr + x * 4;
+        img.data[dp] = toSRGB(pixels[sp]);
+        img.data[dp + 1] = toSRGB(pixels[sp + 1]);
+        img.data[dp + 2] = toSRGB(pixels[sp + 2]);
+        img.data[dp + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return out.toDataURL('image/png');
+  }
+
+  function captureTargetPhotos() {
+    if (!targetNpc) return;
+    try {
+      const clone = buildHuman(-1, targetNpc.traits).root;
+      clone.position.set(0, 0, 0); clone.rotation.set(0, 0.35, 0);
+      STATE.targetPortraitUrl = renderStudioPNG(clone, 256, 256, new THREE.Vector3(0.18, 1.56, 1.25), new THREE.Vector3(0, 1.50, 0));
+      STATE.targetFullUrl = renderStudioPNG(clone, 256, 384, new THREE.Vector3(0.45, 1.15, 3.45), new THREE.Vector3(0, 0.90, 0));
+      clone.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material) o.material.dispose(); } });
+    } catch (_) {}
+  }
+
+  updateTargetUIFn = function () {
+    if (!targetNpc) return;
+    const t = targetNpc.traits;
+    document.getElementById('hud-target-id').textContent = `#${String(STATE.mission).padStart(2, '0')}`;
+    const img = document.getElementById('target-photo');
+    if (STATE.activePhotoTab === 'full') {
+      img.src = STATE.targetFullUrl; img.classList.add('fullbody');
+      document.getElementById('tab-full').classList.add('active');
+      document.getElementById('tab-portrait').classList.remove('active');
+    } else {
+      img.src = STATE.targetPortraitUrl; img.classList.remove('fullbody');
+      document.getElementById('tab-portrait').classList.add('active');
+      document.getElementById('tab-full').classList.remove('active');
+    }
+    document.getElementById('start-target-photo').src = STATE.targetFullUrl || STATE.targetPortraitUrl;
+    document.getElementById('start-target-label').textContent = `${t.coat.name} · ${t.headgear.name} · ${targetNpc.statusLabel}`;
+    document.getElementById('target-traits').innerHTML = `
+      <div class="trait-chip"><span>Üst</span><strong>${t.coat.name}</strong></div>
+      <div class="trait-chip"><span>Başlık</span><strong>${t.headgear.name}</strong></div>
+      <div class="trait-chip"><span>Aksesuar</span><strong>${t.accessory.name}</strong></div>
+      <div class="trait-chip"><span>Hareket</span><strong>${targetNpc.statusLabel}</strong></div>
+    `;
+  };
+
+  spawnCrowdFn = function () {
+    npcs.forEach((n) => scene.remove(n.rig.root));
+    npcs.length = 0;
+    const used = new Set();
+
+    // 9 Walking
+    for (let i = 0; i < 9; i++) {
+      const traits = createUniqueTraits(used);
+      const id = npcs.length;
+      const rig = buildHuman(id, traits);
+      const path = WALK_LOOPS[i];
+      const idx = i % path.length;
+      rig.root.position.set(path[idx][0], 0, path[idx][1]);
+      scene.add(rig.root);
+      npcs.push({ id, traits, rig, mode: 'walk', statusLabel: 'Yürüyor', path, wpIdx: (idx + 1) % path.length, speed: 1.05 + Math.random() * 0.45, phase: Math.random() * 6.28, alive: true, fallProgress: 0, panic: false, panicDir: new THREE.Vector3() });
+    }
+    // 5 Standing
+    for (let i = 0; i < 5; i++) {
+      const traits = createUniqueTraits(used);
+      const id = npcs.length;
+      const rig = buildHuman(id, traits);
+      const sp = STAND_SPOTS[i];
+      rig.root.position.set(sp.x, 0, sp.z); rig.root.rotation.y = sp.ry;
+      scene.add(rig.root);
+      npcs.push({ id, traits, rig, mode: 'stand', statusLabel: 'Ayakta', phase: Math.random() * 6.28, alive: true, fallProgress: 0, panic: false, panicDir: new THREE.Vector3() });
+    }
+    // 5 Seated
+    [
+      { bench: benchSeats[0], off: -0.55 }, { bench: benchSeats[0], off: 0.55 },
+      { bench: benchSeats[1], off: 0 }, { bench: benchSeats[2], off: 0 }, { bench: benchSeats[3], off: 0.35 }
+    ].forEach((sa) => {
+      const traits = createUniqueTraits(used);
+      const id = npcs.length;
+      const rig = buildHuman(id, traits);
+      rig.root.position.set(sa.bench.x + Math.cos(sa.bench.ry) * sa.off, 0, sa.bench.z - Math.sin(sa.bench.ry) * sa.off);
+      rig.root.rotation.y = sa.bench.ry;
+      rig.hips.position.y = -0.36;
+      rig.leftLeg.hip.rotation.x = -Math.PI / 2; rig.rightLeg.hip.rotation.x = -Math.PI / 2;
+      rig.leftLeg.knee.rotation.x = Math.PI / 2; rig.rightLeg.knee.rotation.x = Math.PI / 2;
+      rig.leftArm.shoulder.rotation.x = -0.45; rig.rightArm.shoulder.rotation.x = -0.45;
+      rig.leftArm.elbow.rotation.x = -0.55; rig.rightArm.elbow.rotation.x = -0.55;
+      scene.add(rig.root);
+      npcs.push({ id, traits, rig, mode: 'sit', statusLabel: 'Bankta', phase: Math.random() * 6.28, alive: true, fallProgress: 0, panic: false, panicDir: new THREE.Vector3() });
+    });
+
+    const pool = npcs.filter((n) => n.mode !== 'sit');
+    targetNpc = pool[Math.floor(Math.random() * pool.length)] || npcs[0];
+    applyOpticFn(SETTINGS.optic);
+    captureTargetPhotos();
+    updateTargetUIFn();
+  };
+
+  applyOpticFn = function (mode) {
+    SETTINGS.optic = mode;
+    document.getElementById('hud-optic').textContent = OPTIC_NAMES[mode] || 'Gün Batımı';
+    document.getElementById('scope-optic-val').textContent = OPTIC_NAMES[mode] || 'Gün Batımı';
+    document.getElementById('opt-optic').value = mode;
+    const ov = document.getElementById('scope-overlay');
+    ov.classList.remove('night', 'thermal');
+
+    if (mode === 'sunset') {
+      scene.background.set('#2c3352'); scene.fog.color.set('#373a58'); scene.fog.density = 0.010;
+      sunLight.color.set('#ffd199'); sunLight.intensity = 2.2;
+      hemiLight.color.set('#a5b4fc'); hemiLight.groundColor.set('#4338ca'); hemiLight.intensity = 0.88;
+      lampLights.forEach((l) => l.intensity = 5.5); lampGlobes.forEach((m) => m.emissiveIntensity = 1.4);
+      envMaterials.forEach((m) => { m.color.copy(m.userData.baseColor); m.emissive.copy(m.userData.baseEmissive); m.emissiveIntensity = m.userData.baseEmissiveInt; });
+      npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.copy(o.userData.origColor); o.material.emissive.copy(o.userData.origEmissive); o.material.emissiveIntensity = o.userData.origEmissiveInt; } }));
+    } else if (mode === 'night') {
+      ov.classList.add('night');
+      scene.background.set('#0b1224'); scene.fog.color.set('#0e172a'); scene.fog.density = 0.014;
+      sunLight.color.set('#8db4f5'); sunLight.intensity = 0.7;
+      hemiLight.color.set('#1e3a8a'); hemiLight.groundColor.set('#0f172a'); hemiLight.intensity = 0.6;
+      lampLights.forEach((l) => l.intensity = 15); lampGlobes.forEach((m) => m.emissiveIntensity = 2.6);
+      envMaterials.forEach((m) => { m.color.copy(m.userData.baseColor).multiplyScalar(0.76); m.emissive.set('#000000'); m.emissiveIntensity = 0; });
+      npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.copy(o.userData.origColor); o.material.emissive.set('#064e3b'); o.material.emissiveIntensity = 0.14; } }));
+    } else {
+      ov.classList.add('thermal');
+      scene.background.set('#0b1b2b'); scene.fog.color.set('#0e2436'); scene.fog.density = 0.012;
+      sunLight.color.set('#93c5fd'); sunLight.intensity = 0.45;
+      hemiLight.color.set('#0284c7'); hemiLight.groundColor.set('#082f49'); hemiLight.intensity = 0.4;
+      lampLights.forEach((l) => l.intensity = 2.5); lampGlobes.forEach((m) => m.emissiveIntensity = 1.8);
+      envMaterials.forEach((m) => { m.color.set('#1e3a5f'); m.emissive.set('#082f49'); m.emissiveIntensity = 0.25; });
+      npcs.forEach((n) => n.rig.root.traverse((o) => { if (o.isMesh && o.userData.origColor) { o.material.color.set('#fef08a'); o.material.emissive.set('#f97316'); o.material.emissiveIntensity = 1.25; } }));
+    }
+  };
+
+  applyGraphicsFn = function (q) {
+    SETTINGS.gfx = q;
+    if (q === 'low') { renderer.setPixelRatio(1); renderer.shadowMap.enabled = false; }
+    else if (q === 'medium') { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.shadowMap.enabled = true; sunLight.shadow.mapSize.set(1024, 1024); }
+    else { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; sunLight.shadow.mapSize.set(2048, 2048); }
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  };
+
+  function spawnTracer(from, to) {
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([from, to]), new THREE.LineBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.95 }));
+    line.userData.life = 0.22; scene.add(line); tracers.push(line);
+  }
+  function spawnDustPuff(pos) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.72 }));
+    m.position.copy(pos); m.userData.life = 0.35; scene.add(m); dustPuffs.push(m);
+  }
+  function triggerHaptic(s = 0.85, dur = 160) {
+    try {
+      for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+        if (gp && gp.vibrationActuator) gp.vibrationActuator.playEffect('dual-rumble', { duration: dur, strongMagnitude: s, weakMagnitude: s * 0.6 }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function updateScopeUI() {
+    document.getElementById('scope-overlay').classList.toggle('hidden', !(STATE.isScoped && STATE.phase === 'playing'));
+    document.getElementById('hip-crosshair').classList.toggle('hidden', STATE.isScoped || STATE.phase !== 'playing');
+    document.getElementById('scope-zoom-val').textContent = `${ZOOM_LEVELS[STATE.zoomIdx]}x`;
+    document.getElementById('hud-zoom').textContent = `${ZOOM_LEVELS[STATE.zoomIdx]}x`;
+  }
+
+  toggleScopeFn = function () {
+    if (STATE.phase !== 'playing' || STATE.settingsOpen || STATE.ageOpen || STATE.legalOpen) return;
+    STATE.isScoped = !STATE.isScoped;
+    AudioSys.init(); AudioSys.click(STATE.isScoped ? 980 : 620, 0.055);
+    updateScopeUI();
+  };
+  cycleZoomFn = function (dir = 1) {
+    STATE.zoomIdx = (STATE.zoomIdx + dir + ZOOM_LEVELS.length) % ZOOM_LEVELS.length;
+    AudioSys.click(760, 0.03); updateScopeUI();
+  };
+  cycleOpticFn = function () {
+    const order = ['sunset', 'night', 'thermal'];
+    const next = order[(order.indexOf(SETTINGS.optic) + 1) % order.length];
+    applyOpticFn(next); saveSettings(); showToast(`Optik: ${OPTIC_NAMES[next]}`);
+  };
+
+  function showResult(win, hitType, dist, elapsed, pts) {
+    STATE.phase = win ? 'win' : 'fail';
+    STATE.isScoped = false; updateScopeUI();
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+    document.getElementById('result-title').textContent = win ? 'Hedef Etkisiz' : 'Sivil Vuruldu';
+    document.getElementById('result-title').style.color = win ? '#10b981' : '#f43f5e';
+    document.getElementById('result-sub').textContent = win ? 'Temiz atış! Görev başarıyla tamamlandı.' : 'Yanlış hedefe ateş edildi. Hedef dosyasını kontrol edip tekrar dene.';
+    document.getElementById('res-hit').textContent = hitType;
+    document.getElementById('res-dist').textContent = `${dist.toFixed(1)} m`;
+    document.getElementById('res-time').textContent = `${elapsed} sn`;
+    document.getElementById('res-score').textContent = `${STATE.score} (+${pts}) · Seri ${STATE.streak}`;
+    document.getElementById('hud-score').textContent = STATE.score;
+    document.getElementById('hud-streak').textContent = STATE.streak;
+    document.getElementById('result-modal').classList.remove('hidden');
+  }
+
+  fireShotFn = function () {
+    const now = performance.now();
+    if (STATE.phase !== 'playing' || STATE.ageOpen || STATE.settingsOpen || STATE.legalOpen || now < STATE.shotCooldownUntil) return;
+    STATE.shotCooldownUntil = now + 460;
+    AudioSys.init(); AudioSys.shot(); triggerHaptic(0.9, 170);
+
+    const flash = document.getElementById('muzzle-flash');
+    flash.style.opacity = '1'; setTimeout(() => flash.style.opacity = '0', 70);
+    STATE.recoilPitch += 0.04; STATE.recoilYaw += (Math.random() - 0.5) * 0.015;
+
+    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hits = raycaster.intersectObjects(npcs.filter((n) => n.alive).map((n) => n.rig.root), true);
+    const startPos = camera.position.clone().add(new THREE.Vector3(0, -0.15, 0));
+
+    if (hits.length > 0) {
+      const h = hits[0];
+      const npc = npcs.find((n) => n.id === h.object.userData.characterId);
+      spawnTracer(startPos, h.point); spawnDustPuff(h.point);
+      const hm = document.getElementById('hit-marker'); hm.classList.add('show'); setTimeout(() => hm.classList.remove('show'), 180);
+
+      if (npc) {
+        npc.alive = false;
+        STATE.hitstopUntil = now + 60;
+        const elapsed = ((now - STATE.missionStartTime) / 1000).toFixed(1);
+        npcs.forEach((o) => {
+          if (o.alive && o.id !== npc.id && o.mode !== 'sit' && o.rig.root.position.distanceTo(npc.rig.root.position) < 8.5) {
+            o.panic = true; o.panicDir.copy(o.rig.root.position).sub(npc.rig.root.position).setY(0).normalize(); o.speed = 3.2;
+          }
         });
+        if (targetNpc && npc.id === targetNpc.id) {
+          AudioSys.win(); STATE.streak++;
+          const head = h.object.userData.hitPart === 'head';
+          const pts = Math.round((head ? 250 : 120) + h.distance * 4 + STATE.streak * 35);
+          STATE.score += pts;
+          showResult(true, head ? 'Baş Vuruşu!' : 'Gövde Vuruşu', h.distance, elapsed, pts);
+        } else {
+          AudioSys.fail(); STATE.streak = 0;
+          showResult(false, 'Sivil Vuruldu', h.distance, elapsed, 0);
+        }
+      }
+    } else {
+      spawnTracer(startPos, startPos.clone().add(raycaster.ray.direction.clone().multiplyScalar(85)));
+    }
+  };
 
-        animatedElements.forEach(el => observer.observe(el));
-    </script>
+  startMissionFn = function (advance = false) {
+    if (STATE.ageOpen || STATE.legalOpen) return;
+    AudioSys.init();
+    if (advance) { STATE.mission++; spawnCrowdFn(); }
+    STATE.phase = 'playing'; STATE.missionStartTime = performance.now();
+    STATE.isScoped = false; STATE.zoomIdx = 0; STATE.yaw = 0; STATE.pitch = -0.50; STATE.stamina = 100;
+    document.getElementById('hud-mission').textContent = STATE.mission;
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('result-modal').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    updateScopeUI(); requestLockSafe();
+  };
 
-    <!-- Gizli Ödev Tetikleyicisi -->
-    <script>
-        let typedBuffer = "";
-        const targetWord = "ödev";
+  // Optional local-only Blender .glb/.gltf loader (./vendor first, CDN fallback)
+  document.getElementById('glb-input').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const ext = file.name.toLowerCase();
+    const status = document.getElementById('glb-status');
+    if (!ext.endsWith('.glb') && !ext.endsWith('.gltf')) {
+      status.textContent = 'Geçersiz dosya uzantısı. Yalnızca .glb veya .gltf seçin.';
+      return;
+    }
+    status.textContent = 'Yükleniyor...';
+    let url = null;
+    try {
+      let GLTFLoader;
+      try { GLTFLoader = (await import('./vendor/GLTFLoader.js')).GLTFLoader; }
+      catch (_) { GLTFLoader = (await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js')).GLTFLoader; }
+      url = URL.createObjectURL(file);
+      new GLTFLoader().load(url, (gltf) => {
+        if (customGlbRoot) scene.remove(customGlbRoot);
+        const m = gltf.scene;
+        const box = new THREE.Box3().setFromObject(m);
+        const scale = 1.78 / Math.max(box.getSize(new THREE.Vector3()).y, 0.01);
+        m.scale.setScalar(scale);
+        const box2 = new THREE.Box3().setFromObject(m);
+        m.position.set(0, -box2.min.y, 9.2);
+        scene.add(m); customGlbRoot = m;
+        URL.revokeObjectURL(url);
+        status.textContent = `Yüklendi: ${file.name} (yerel)`;
+        document.getElementById('glb-remove-btn').classList.remove('hidden');
+        showToast('Özel model meydana eklendi.');
+      }, undefined, (err) => {
+        if (url) URL.revokeObjectURL(url);
+        status.textContent = `Hata: ${err.message || err}`;
+      });
+    } catch (err) {
+      if (url) URL.revokeObjectURL(url);
+      status.textContent = `GLTFLoader hatası: ${err.message || err}`;
+    }
+  });
+  document.getElementById('glb-remove-btn').addEventListener('click', () => {
+    if (customGlbRoot) { scene.remove(customGlbRoot); customGlbRoot = null; }
+    document.getElementById('glb-remove-btn').classList.add('hidden');
+    document.getElementById('glb-status').textContent = 'Özel model kaldırıldı.';
+  });
 
-        window.addEventListener("keydown", (e) => {
-            typedBuffer += e.key.toLowerCase();
+  // Wire UI Events
+  document.getElementById('start-btn').addEventListener('click', () => startMissionFn(false));
+  document.getElementById('start-settings-btn').addEventListener('click', openSettings);
+  document.getElementById('hud-settings-btn').addEventListener('click', openSettings);
+  document.getElementById('res-next-btn').addEventListener('click', () => startMissionFn(true));
+  document.getElementById('res-settings-btn').addEventListener('click', openSettings);
+  document.getElementById('settings-close-x').addEventListener('click', closeSettings);
+  document.getElementById('settings-save-btn').addEventListener('click', closeSettings);
+  document.getElementById('settings-reset-btn').addEventListener('click', () => {
+    Object.assign(SETTINGS, DEFAULT_SETTINGS);
+    applyGraphicsFn(SETTINGS.gfx); applyOpticFn(SETTINGS.optic); syncSettingsUI(); saveSettings();
+    showToast('Ayarlar sıfırlandı.');
+  });
 
-            if (!targetWord.startsWith(typedBuffer)) {
-                typedBuffer = e.key.toLowerCase() === 'ö' ? 'ö' : '';
-            }
+  document.getElementById('tab-portrait').addEventListener('click', () => { STATE.activePhotoTab = 'portrait'; updateTargetUIFn(); });
+  document.getElementById('tab-full').addEventListener('click', () => { STATE.activePhotoTab = 'full'; updateTargetUIFn(); });
+  document.getElementById('target-photo-wrap').addEventListener('click', () => {
+    document.getElementById('photo-zoom-img').src = STATE.activePhotoTab === 'full' ? STATE.targetFullUrl : STATE.targetPortraitUrl;
+    STATE.zoomPhotoOpen = true; document.getElementById('photo-zoom-modal').classList.remove('hidden');
+  });
+  document.getElementById('photo-zoom-close').addEventListener('click', () => {
+    STATE.zoomPhotoOpen = false; document.getElementById('photo-zoom-modal').classList.add('hidden');
+  });
 
-            if (typedBuffer === targetWord) {
-                window.location.href = "odev.html";
-                typedBuffer = "";
-            }
-        });
-    </script>
+  const bindRange = (id, key, fmt) => document.getElementById(id).addEventListener('input', (e) => { SETTINGS[key] = parseFloat(e.target.value); fmt(SETTINGS[key]); });
+  bindRange('opt-mouse-sens', 'mouseSens', (v) => document.getElementById('val-mouse-sens').textContent = v.toFixed(2));
+  bindRange('opt-scope-mult', 'scopeMult', (v) => document.getElementById('val-scope-mult').textContent = v.toFixed(2));
+  bindRange('opt-gp-sens', 'gpSens', (v) => document.getElementById('val-gp-sens').textContent = v.toFixed(2));
+  bindRange('opt-deadzone', 'deadzone', (v) => document.getElementById('val-deadzone').textContent = v.toFixed(2));
+  bindRange('opt-sway', 'sway', (v) => document.getElementById('val-sway').textContent = `${v}%`);
+  bindRange('opt-fov', 'fov', (v) => document.getElementById('val-fov').textContent = `${v}°`);
+  bindRange('opt-vol', 'volume', (v) => document.getElementById('val-vol').textContent = `${v}%`);
+  document.getElementById('opt-gfx').addEventListener('change', (e) => applyGraphicsFn(e.target.value));
+  document.getElementById('opt-optic').addEventListener('change', (e) => applyOpticFn(e.target.value));
 
+  // Pointer Lock Fallback Controls
+  document.addEventListener('pointerlockchange', () => {
+    STATE.pointerLocked = document.pointerLockElement === canvas;
+    document.getElementById('lock-text').textContent = STATE.pointerLocked ? 'Fare Kilidi' : 'Serbest Fare';
+    document.getElementById('lock-dot').className = STATE.pointerLocked ? 'dot on' : 'dot warn';
+  });
+  const clampAim = () => { STATE.yaw = Math.max(-0.92, Math.min(0.92, STATE.yaw)); STATE.pitch = Math.max(-1.12, Math.min(-0.10, STATE.pitch)); };
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('mousedown', (e) => {
+    if (STATE.phase !== 'playing' || STATE.ageOpen || STATE.settingsOpen || STATE.legalOpen) return;
+    AudioSys.init();
+    if (e.button === 2) toggleScopeFn();
+    else if (e.button === 0) {
+      if (!STATE.pointerLocked) requestLockSafe();
+      STATE.isDragging = true; STATE.dragDist = 0;
+      STATE.lastMouseX = e.clientX; STATE.lastMouseY = e.clientY;
+    }
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (e.button === 0 && STATE.isDragging) {
+      STATE.isDragging = false;
+      if (STATE.dragDist < 8 && STATE.phase === 'playing') fireShotFn();
+    }
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (STATE.phase !== 'playing' || STATE.ageOpen || STATE.settingsOpen || STATE.legalOpen) return;
+    const dx = STATE.pointerLocked ? (e.movementX || 0) : (e.clientX - STATE.lastMouseX);
+    const dy = STATE.pointerLocked ? (e.movementY || 0) : (e.clientY - STATE.lastMouseY);
+    if (STATE.isDragging) STATE.dragDist += Math.hypot(dx, dy);
+    STATE.lastMouseX = e.clientX; STATE.lastMouseY = e.clientY;
+    const factor = (STATE.isScoped ? SETTINGS.scopeMult : 1.0) * SETTINGS.mouseSens * 0.0024;
+    STATE.yaw -= dx * factor; STATE.pitch -= dy * factor; clampAim();
+  });
+  window.addEventListener('wheel', (e) => {
+    if (STATE.phase === 'playing' && !STATE.settingsOpen && !STATE.ageOpen) cycleZoomFn(e.deltaY < 0 ? 1 : -1);
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function pollGamepad(dt) {
+    const gps = navigator.getGamepads ? navigator.getGamepads() : [];
+    let gp = null; for (const g of gps) if (g && g.connected) { gp = g; break; }
+    if (gp && !STATE.gpConnected) {
+      STATE.gpConnected = true;
+      document.getElementById('gamepad-dot').className = 'dot on';
+      document.getElementById('gamepad-text').textContent = 'DualSense Bağlı';
+    } else if (!gp && STATE.gpConnected) {
+      STATE.gpConnected = false;
+      document.getElementById('gamepad-dot').className = 'dot';
+      document.getElementById('gamepad-text').textContent = 'Kol Yok (Fare/Klavye)';
+    }
+    if (!gp) return;
+    const btn = (i) => Boolean(gp.buttons[i] && gp.buttons[i].pressed);
+    const just = (i) => btn(i) && !STATE.prevGpButtons[i];
+
+    if (STATE.legalOpen) { if (just(1) || just(0)) closeLegal(); }
+    else if (just(9)) { if (STATE.settingsOpen) closeSettings(); else openSettings(); }
+    else if (!STATE.settingsOpen) {
+      if (STATE.phase === 'start' && just(0)) startMissionFn(false);
+      else if ((STATE.phase === 'win' || STATE.phase === 'fail') && just(0)) startMissionFn(true);
+      else if (STATE.phase === 'playing') {
+        if (just(6)) toggleScopeFn();
+        if (just(7)) fireShotFn();
+        if (just(5) || just(3) || just(12)) cycleZoomFn(1);
+        if (just(2)) cycleOpticFn();
+        if (just(11)) STATE.compassUntil = performance.now() + 3000;
+        STATE.slowMo = btn(4) || btn(10);
+
+        const rx = gp.axes[2] || 0, ry = gp.axes[3] || 0, lx = gp.axes[0] || 0, ly = gp.axes[1] || 0;
+        const ax = Math.hypot(rx, ry) >= Math.hypot(lx, ly) ? rx : lx;
+        const ay = Math.hypot(rx, ry) >= Math.hypot(lx, ly) ? ry : ly;
+        const mag = Math.hypot(ax, ay);
+        if (mag > SETTINGS.deadzone) {
+          const scaled = (mag - SETTINGS.deadzone) / (1 - SETTINGS.deadzone);
+          const sp = scaled * scaled * SETTINGS.gpSens * (STATE.isScoped ? SETTINGS.scopeMult : 1.0) * 1.45 * dt;
+          STATE.yaw -= (ax / mag) * sp; STATE.pitch -= (ay / mag) * sp; clampAim();
+        }
+      }
+    }
+    STATE.prevGpButtons = gp.buttons.map((b) => Boolean(b.pressed));
+  }
+
+  // Initialize World & Start Animation Loop
+  applyGraphicsFn(SETTINGS.gfx);
+  spawnCrowdFn();
+
+  let last = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const rawDt = Math.min(0.05, (now - last) / 1000); last = now;
+    pollGamepad(rawDt);
+
+    const wantsSlow = (STATE.keys['ShiftLeft'] || STATE.keys['ShiftRight'] || STATE.slowMo) && STATE.phase === 'playing';
+    let slowActive = false;
+    if (wantsSlow && STATE.stamina > 2) { slowActive = true; STATE.stamina = Math.max(0, STATE.stamina - rawDt * 28); }
+    else { STATE.stamina = Math.min(100, STATE.stamina + rawDt * 18); }
+    document.getElementById('stamina-bar').style.width = `${STATE.stamina}%`;
+
+    const dt = (now < STATE.hitstopUntil ? 0.04 : 1.0) * (slowActive ? 0.4 : 1.0) * rawDt;
+
+    dustPts.rotation.y += rawDt * 0.015;
+    waterRings.forEach((r) => {
+      r.userData.phase = (r.userData.phase + rawDt * 0.45) % 1;
+      const s = 0.8 + r.userData.phase * 4.8; r.scale.set(s, s, 1); r.material.opacity = (1 - r.userData.phase) * 0.42;
+    });
+
+    npcs.forEach((n) => {
+      const r = n.rig;
+      if (!n.alive) {
+        if (n.fallProgress < 1) {
+          n.fallProgress = Math.min(1, n.fallProgress + rawDt * 3.8);
+          r.hips.rotation.x = -n.fallProgress * (Math.PI / 2);
+          r.hips.position.y = n.mode === 'sit' ? -0.36 : -n.fallProgress * 0.14;
+        }
+        return;
+      }
+      n.phase += dt * (n.panic ? 8.5 : 4.2);
+      if (n.mode === 'walk' || n.panic) {
+        const tp = n.panic
+          ? new THREE.Vector3(r.root.position.x + n.panicDir.x * 5, 0, r.root.position.z + n.panicDir.z * 5)
+          : new THREE.Vector3(n.path[n.wpIdx][0], 0, n.path[n.wpIdx][1]);
+        const to = tp.sub(r.root.position).setY(0);
+        if (!n.panic && to.length() < 0.35) n.wpIdx = (n.wpIdx + 1) % n.path.length;
+        else if (to.length() > 0.01) { to.normalize(); r.root.position.addScaledVector(to, n.speed * dt); r.root.rotation.y = Math.atan2(to.x, to.z); }
+        const sw = Math.sin(n.phase) * 0.48;
+        r.leftLeg.hip.rotation.x = sw; r.rightLeg.hip.rotation.x = -sw;
+        r.leftArm.shoulder.rotation.x = -sw * 0.7; r.rightArm.shoulder.rotation.x = sw * 0.7;
+        r.hips.position.y = Math.abs(Math.cos(n.phase)) * 0.032;
+        r.headGroup.rotation.y = Math.sin(n.phase * 0.35) * 0.16;
+      } else if (n.mode === 'stand') {
+        r.hips.position.y = Math.sin(n.phase * 0.5) * 0.012;
+        r.headGroup.rotation.y = Math.sin(n.phase * 0.32) * 0.28;
+      } else {
+        r.headGroup.rotation.y = Math.sin(n.phase * 0.25) * 0.22;
+      }
+    });
+
+    for (let i = tracers.length - 1; i >= 0; i--) {
+      const tr = tracers[i]; tr.userData.life -= rawDt; tr.material.opacity = Math.max(0, tr.userData.life / 0.22);
+      if (tr.userData.life <= 0) { scene.remove(tr); tr.geometry.dispose(); tr.material.dispose(); tracers.splice(i, 1); }
+    }
+    for (let i = dustPuffs.length - 1; i >= 0; i--) {
+      const p = dustPuffs[i]; p.userData.life -= rawDt; p.scale.addScalar(rawDt * 3.5); p.material.opacity = Math.max(0, p.userData.life / 0.35);
+      if (p.userData.life <= 0) { scene.remove(p); p.geometry.dispose(); p.material.dispose(); dustPuffs.splice(i, 1); }
+    }
+
+    const tFov = STATE.isScoped && STATE.phase === 'playing' ? (SETTINGS.fov / ZOOM_LEVELS[STATE.zoomIdx]) : SETTINGS.fov;
+    camera.fov += (tFov - camera.fov) * Math.min(1, rawDt * 12);
+    camera.updateProjectionMatrix();
+    STATE.recoilPitch *= Math.pow(0.02, rawDt); STATE.recoilYaw *= Math.pow(0.02, rawDt);
+    const swayAmp = (SETTINGS.sway / 100) * 0.008;
+    camera.rotation.y = STATE.yaw + STATE.recoilYaw + (swayAmp > 0 ? Math.sin(now * 0.0018) * swayAmp : 0);
+    camera.rotation.x = STATE.pitch + STATE.recoilPitch + (swayAmp > 0 ? Math.cos(now * 0.0012) * swayAmp * 0.7 : 0);
+
+    if (STATE.isScoped && STATE.phase === 'playing') {
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      document.getElementById('scope-dist-val').textContent = hits.length ? `${hits[0].distance.toFixed(1)} m` : '-- m';
+    }
+
+    const ch = document.getElementById('compass-hint');
+    if (targetNpc && targetNpc.alive && now < STATE.compassUntil && STATE.phase === 'playing') {
+      const d = targetNpc.rig.root.position.clone().sub(camera.position);
+      const diff = Math.atan2(-d.x, -d.z) - STATE.yaw;
+      ch.textContent = `HEDEF İPUCU: ${Math.abs(diff) < 0.08 ? '● MERKEZDE' : (diff > 0 ? '← SOLDA' : 'SAĞDA →')} (${d.length().toFixed(0)} m)`;
+      ch.classList.remove('hidden');
+    } else { ch.classList.add('hidden'); }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+}
+
+/* Global Keyboard Listener (works both before and after Three.js loads) */
+window.addEventListener('keydown', (e) => {
+  STATE.keys[e.code] = true;
+  if (STATE.legalOpen) { if (e.code === 'Escape') closeLegal(); return; }
+  if (STATE.zoomPhotoOpen && e.code === 'Escape') { STATE.zoomPhotoOpen = false; document.getElementById('photo-zoom-modal').classList.add('hidden'); return; }
+  if (STATE.ageOpen) {
+    if ((e.code === 'Enter' || e.code === 'Space') && !document.getElementById('age-prompt-view').classList.contains('hidden')) {
+      e.preventDefault(); handleAgeAccepted();
+    }
+    return;
+  }
+  if (e.code === 'KeyG' || e.code === 'Escape') {
+    if (STATE.settingsOpen) closeSettings(); else openSettings();
+    return;
+  }
+  if (STATE.settingsOpen || !engineBooted) return;
+  if (STATE.phase === 'win' || STATE.phase === 'fail') {
+    if (e.code === 'KeyR' || e.code === 'Enter' || e.code === 'Space') startMissionFn(true);
+    return;
+  }
+  if (STATE.phase !== 'playing') return;
+  if (e.code === 'KeyE' || e.code === 'KeyQ') toggleScopeFn();
+  else if (e.code === 'Digit1') { STATE.zoomIdx = 0; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '4x'; document.getElementById('hud-zoom').textContent = '4x'; }
+  else if (e.code === 'Digit2') { STATE.zoomIdx = 1; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '8x'; document.getElementById('hud-zoom').textContent = '8x'; }
+  else if (e.code === 'Digit3') { STATE.zoomIdx = 2; AudioSys.click(760, 0.03); document.getElementById('scope-zoom-val').textContent = '12x'; document.getElementById('hud-zoom').textContent = '12x'; }
+  else if (e.code === 'KeyZ') cycleZoomFn(1);
+  else if (e.code === 'KeyR') startMissionFn(true);
+  else if (e.code === 'KeyN') cycleOpticFn();
+  else if (e.code === 'Tab') { e.preventDefault(); STATE.compassUntil = performance.now() + 3000; }
+  else if (e.code === 'Space') { e.preventDefault(); fireShotFn(); }
+});
+window.addEventListener('keyup', (e) => { STATE.keys[e.code] = false; });
+
+/* Startup check: zero network request until consent is given */
+if (safeGet(AGE_SKIP_KEY) === '1') {
+  handleAgeAccepted();
+} else {
+  showAgeModal();
+}
+  </script>
 </body>
 </html>
